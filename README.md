@@ -15,7 +15,7 @@
   <a href="https://geoffreyknobloch.github.io/zerobloc-mcp/">Interactive Sandbox</a> ·
   <a href="https://neant.tv/tools/zerobloc-mcp">Docs on neant.tv</a> ·
   <a href="https://registry.modelcontextprotocol.io/v0/servers?search=zerobloc-mcp">Official MCP Registry</a> ·
-  <a href="https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest">Release v1.2.0</a> ·
+  <a href="https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/tag/v1.2.1">Release v1.2.1</a> ·
   <a href="./LICENSE">MIT License</a>
 </p>
 
@@ -43,18 +43,30 @@
 
 ```sh
 # 1. Scaffold a 100% offline animated 2D game OR any of the 5 3D starters
-npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz init my-game --template arcade_2d
+npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/download/v1.2.1/zerobloc-mcp.tgz init my-game --template arcade_2d
 
 # 2. Synthesize seamless PBR textures, sprites, SFX & looping music offline
-npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz textures stone_brick --project ./my-game
-npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz music arcade_hero --project ./my-game
+npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/download/v1.2.1/zerobloc-mcp.tgz textures stone_brick --project ./my-game
+npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/download/v1.2.1/zerobloc-mcp.tgz music arcade_hero --project ./my-game
 
 # 3. Play locally (with mobile touch controls, Pause/Restart & live F2 Tweaks!)
-npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz dev ./my-game
+npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/download/v1.2.1/zerobloc-mcp.tgz dev ./my-game
 
 # 4. Export a drag-and-drop itch.io / web ZIP bundle to share with friends!
-npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz export ./my-game
+npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/download/v1.2.1/zerobloc-mcp.tgz export ./my-game
 ```
+
+---
+
+## Building for a Game Jam (itch.io & `#asmongamejam`)
+
+Entering a browser game jam (including **Asmongold's AI Game Jam / `#asmongamejam`** or any itch.io jam) where your game code must be **started fresh from scratch**? Skip the starter templates and point ZeroBloc MCP directly at your brand-new project folder as a generic utility toolbelt:
+
+1. **No graybox cubes**: Call `zerobloc_generate_textures` (seamless Albedo/Normal/Roughness PNGs), `zerobloc_generate_sprites` (4-frame animated 2D sheets), `zerobloc_pbr_fetch` (free CC0 Poly Haven scans), or `zerobloc_inspect_glb` (instant pivot & animation-clip audit).
+2. **Instant audio**: Call `zerobloc_generate_sfx` and `zerobloc_generate_music` for royalty-free 44.1 kHz `.wav` SFX and seamless bar-aligned looping BGM offline.
+3. **Zero impossible jumps**: Run `zerobloc_design_level` to prove via BFS + jump-arc physics that every goal and pickup is reachable.
+4. **AI vision QA before recording your trailer**: Run `zerobloc_audit_game` and `zerobloc_playtest_session` so your AI agent actually *sees* rendered frames, FPS, console errors, and 404 asset hints across desktop & mobile.
+5. **1-click jam-compliant itch.io ZIP**: Run `zerobloc_export_game` to produce a Stored/Deflate ZIP with `index.html` at root, nested archives stripped, 404s checked, `<= 512 MiB` compressed / `<= 2 GiB` unpacked size verification, and a copy-paste AI tool disclosure snippet.
 
 ---
 
@@ -71,7 +83,7 @@ agy plugin install https://github.com/GeoffreyKnobloch/zerobloc-mcp
 ### Claude Code (1-Line CLI)
 
 ```sh
-claude mcp add zerobloc -- npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz serve --workspace "$PWD"
+claude mcp add zerobloc -- npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/download/v1.2.1/zerobloc-mcp.tgz serve --workspace "$PWD"
 ```
 
 ### Cursor / Antigravity / Claude Desktop / Windsurf (`mcp.json`)
@@ -83,10 +95,8 @@ claude mcp add zerobloc -- npx -y https://github.com/GeoffreyKnobloch/zerobloc-m
       "command": "npx",
       "args": [
         "-y",
-        "https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz",
-        "serve",
-        "--workspace",
-        "/absolute/path/to/your/games-folder"
+        "https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/download/v1.2.1/zerobloc-mcp.tgz",
+        "serve"
       ]
     }
   }

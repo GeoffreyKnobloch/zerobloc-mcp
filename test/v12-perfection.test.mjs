@@ -9,6 +9,7 @@ import {
   generateMusicWavFile,
   designAndVerifyLevel,
   exportPlayableGameZip,
+  resolveWorkspaceRoot,
   scaffoldGameProject,
   auditGame,
   runPlaytestSession,
@@ -134,15 +135,29 @@ test("arcade_2d starter + itch.io ZIP exporter + autoFixHints + live desktop/mob
     assert.ok(fs.existsSync(path.join(game.projectDir, "assets", "sprites", "hero_cyber.png")));
     assert.ok(fs.existsSync(path.join(game.projectDir, "assets", "levels", "level_01.json")));
 
-    // 1-Click itch.io ZIP export
+    // 1-Click itch.io ZIP export + game jam compliance checks
+    fs.writeFileSync(path.join(game.projectDir, "nested-backup.zip"), Buffer.from("PK\x05\x06"));
     const exp = exportPlayableGameZip({ projectDir: "neon-citadel-2d", workspaceRoot: tmp });
     assert.equal(exp.ok, true);
     assert.equal(exp.missingAssetRefs.length, 0);
     assert.equal(exp.itchIoPathWarnings.length, 0);
+    assert.equal(exp.jamCompliance.passed, true);
+    assert.equal(exp.jamCompliance.compressionMethods, "Stored/Deflate");
+    assert.equal(exp.jamCompliance.maxZipMiB, 512);
+    assert.equal(exp.jamCompliance.maxUnpackedGiB, 2);
+    assert.equal(exp.jamCompliance.withinSizeLimits, true);
+    assert.deepEqual(exp.jamCompliance.nestedArchivesExcluded, ["nested-backup.zip"]);
+    assert.match(exp.jamCompliance.aiDisclosureSnippet, /ZeroBloc MCP by NEANT TV/);
     const zipBuf = fs.readFileSync(exp.zipPath);
     assert.equal(zipBuf.readUInt32LE(0), 0x04034b50, "valid ZIP local file header");
     assert.ok(exp.files.includes("index.html"));
     assert.ok(exp.files.includes("assets/sprites/hero_cyber.png"));
+    assert.equal(exp.files.includes("nested-backup.zip"), false);
+
+    // Unexpanded workspace env placeholders fall back cleanly to process.cwd()
+    const cwdResolved = resolveWorkspaceRoot("", {});
+    assert.equal(resolveWorkspaceRoot("${ZEROBLOC_WORKSPACE_ROOT}", {}), cwdResolved);
+    assert.equal(resolveWorkspaceRoot("", { ZEROBLOC_WORKSPACE_ROOT: "${ZEROBLOC_WORKSPACE_ROOT}" }), cwdResolved);
 
     if (!findChromeExecutable()) {
       t.skip("Chrome not installed");

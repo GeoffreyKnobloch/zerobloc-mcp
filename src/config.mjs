@@ -11,8 +11,18 @@ export function normalizePathForCompare(p) {
   return process.platform === "win32" ? resolved.toLowerCase() : resolved;
 }
 
+function isUnexpandedPlaceholder(val) {
+  return /^\$\{[^}]+\}$/.test(val) || /^%[A-Z0-9_]+%$/i.test(val);
+}
+
 export function resolveWorkspaceRoot(explicitRoot = "", env = process.env) {
-  const raw = String(explicitRoot || env.ZEROBLOC_WORKSPACE_ROOT || process.cwd()).trim();
+  const explicit = String(explicitRoot || "").trim();
+  const fromEnv = String(env.ZEROBLOC_WORKSPACE_ROOT || "").trim();
+  const raw = (explicit && !isUnexpandedPlaceholder(explicit))
+    ? explicit
+    : (fromEnv && !isUnexpandedPlaceholder(fromEnv))
+      ? fromEnv
+      : process.cwd();
   const abs = path.resolve(raw);
   if (fs.existsSync(abs)) {
     return fs.realpathSync(abs);

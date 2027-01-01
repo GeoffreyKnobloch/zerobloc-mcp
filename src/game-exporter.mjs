@@ -108,19 +108,27 @@ export function buildZipBuffer(entries) {
   return Buffer.concat([...localParts, centralBuf, eocd]);
 }
 
-function collectExportFiles(rootDir, rel = "", out = []) {
+const NESTED_ARCHIVE_RE = /\.(?:zip|tgz|tar|gz|7z|rar|bz2|xz)$/i;
+const ITCH_MAX_ZIP_BYTES = 512 * 1024 * 1024; // 512 MiB compressed
+const ITCH_MAX_UNPACKED_BYTES = 2 * 1024 * 1024 * 1024; // 2 GiB unpacked
+
+function collectExportFiles(rootDir, rel = "", out = [], skippedArchives = []) {
   const cur = rel ? path.join(rootDir, rel) : rootDir;
   for (const item of fs.readdirSync(cur, { withFileTypes: true })) {
     if (item.isDirectory()) {
       if (SKIP_DIRS.has(item.name) || item.name.startsWith(".")) continue;
-      collectExportFiles(rootDir, rel ? `${rel}/${item.name}` : item.name, out);
+      collectExportFiles(rootDir, rel ? `${rel}/${item.name}` : item.name, out, skippedArchives);
     } else if (item.isFile()) {
-      if (SKIP_FILES.has(item.name) || item.name.endsWith(".zip") || item.name.endsWith(".tgz")) continue;
       const relPath = rel ? `${rel}/${item.name}` : item.name;
+      if (NESTED_ARCHIVE_RE.test(item.name)) {
+        skippedArchives.push(relPath);
+        continue;
+      }
+      if (SKIP_FILES.has(item.name)) continue;
       out.push({ relPath, absPath: path.join(cur, item.name) });
     }
   }
-  return out;
+  return { files: out, skippedArchives };
 }
 
 function checkLocalAssetRefs(rootDir, files) {
@@ -174,7 +182,7 @@ export function exportPlayableGameZip({
     };
   }
 
-  const files = collectExportFiles(absProject);
+  const { files, skippedArchives } = collectExportFiles(absProject);
   const { missingRefs, absolutePathWarnings } = checkLocalAssetRefs(absProject, files);
 
   const slug = sanitizeSlug(path.basename(absProject), "my-zerobloc-game");
@@ -194,9 +202,12 @@ export function exportPlayableGameZip({
   fs.writeFileSync(zipDest, zipBuf);
 
   const sha256 = crypto.createHash("sha256").update(zipBuf).digest("hex");
+  const withinZipLimit = zipBuf.length <= ITCH_MAX_ZIP_BYTES;
+  const withinUnpackedLimit = rawBytes <= ITCH_MAX_UNPACKED_BYTES;
+  const jamPassed = missingRefs.length === 0 && absolutePathWarnings.length === 0 && withinZipLimit && withinUnpackedLimit;
 
   return {
-    ok: missingRefs.length === 0,
+    ok: missingRefs.length === 0 && withinZipLimit && withinUnpackedLimit,
     zipPath: zipDest,
     fileCount: entries.length,
     rawBytes,
@@ -204,6 +215,18 @@ export function exportPlayableGameZip({
     sha256,
     missingAssetRefs: missingRefs,
     itchIoPathWarnings: absolutePathWarnings,
+    jamCompliance: {
+      passed: jamPassed,
+      indexHtmlAtRoot: true,
+      compressionMethods: "Stored/Deflate",
+      nestedArchivesExcluded: skippedArchives,
+      zipMiB: Number((zipBuf.length / (1024 * 1024)).toFixed(3)),
+      maxZipMiB: 512,
+      unpackedMiB: Number((rawBytes / (1024 * 1024)).toFixed(3)),
+      maxUnpackedGiB: 2,
+      withinSizeLimits: withinZipLimit && withinUnpackedLimit,
+      aiDisclosureSnippet: "Helper tools used: ZeroBloc MCP by NEANT TV (MIT open-source procedural PBR texture, 2D sprite, WAV SFX/BGM, level reachability, headless browser QA, and itch.io ZIP packaging utility — https://github.com/GeoffreyKnobloch/zerobloc-mcp)."
+    },
     files: entries.map((e) => e.name),
     shareGuide: {
       itchIo: "Go to https://itch.io/game/new -> Kind of project: HTML -> Upload this ZIP -> Check 'This file will be played in the browser' -> Save & view page!",

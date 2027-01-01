@@ -1,7 +1,7 @@
 {
   "name": "zerobloc-mcp",
   "mcpName": "io.github.GeoffreyKnobloch/zerobloc-mcp",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "ZeroBloc MCP by NEANT TV — The all-in-one zero-dependency AI game studio MCP & CLI: 6 playable 3D & offline 2D starters with mobile touch, level reachability prover, offline PBR/sprite PNG & WAV SFX/music synthesizers, pure-JS GLB inspector, itch.io ZIP exporter, free CC0 Poly Haven assets & inline vision headless Chrome playtesting.",
   "type": "module",
   "license": "MIT",
