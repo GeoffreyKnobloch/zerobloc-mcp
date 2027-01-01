@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "zerobloc-mcp",
   "display_name": "ZeroBloc MCP by NEANT TV",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "All-in-one zero-dependency AI game studio MCP: 6 playable 3D & offline 2D starters, level reachability prover, offline PBR/sprite PNG & WAV SFX/music synthesizers, pure-JS GLB inspector, itch.io ZIP exporter & muted headless Chrome playtester with inline vision screenshots.",
   "author": {
     "name": "NEANT TV",

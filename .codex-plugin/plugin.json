@@ -1,6 +1,6 @@
 {
   "name": "zerobloc-mcp",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Zero-dependency AI game studio MCP & CLI (18 tools): 6 playable 3D & offline 2D starters with mobile touch, level reachability prover, offline PBR/sprite PNG & WAV SFX/music synths, pure-JS GLB inspector, muted headless Chrome vision playtester & 1-click itch.io ZIP export.",
   "author": {
     "name": "Geoffrey Knobloch (NEANT TV)",
@@ -22,7 +22,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/download/v1.2.1/zerobloc-mcp.tgz",
+        "zerobloc-mcp@1.2.2",
         "serve"
       ]
     }

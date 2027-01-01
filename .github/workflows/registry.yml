@@ -19,8 +19,8 @@ jobs:
 
       - name: Verify MCPB release bundle SHA-256
         run: |
-          curl -fsSL "$(jq -r '.packages[0].identifier' server.json)" -o zerobloc-mcp.mcpb
-          echo "$(jq -r '.packages[0].fileSha256' server.json)  zerobloc-mcp.mcpb" | sha256sum --check
+          curl -fsSL "$(jq -r '.packages[] | select(.registryType == "mcpb") | .identifier' server.json)" -o zerobloc-mcp.mcpb
+          echo "$(jq -r '.packages[] | select(.registryType == "mcpb") | .fileSha256' server.json)  zerobloc-mcp.mcpb" | sha256sum --check
 
       - name: Publish io.github.GeoffreyKnobloch/zerobloc-mcp to Official MCP Registry via GitHub OIDC
         run: |
