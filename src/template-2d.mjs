@@ -51,7 +51,7 @@ export function buildArcade2DIndexHtml({ title, universePreset }) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <title>${title} — Built with ZeroBloc (2D)</title>
+  <title>${title} — Built with ZeroBloc by NEANT TV (2D)</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: ${universePreset.palette.bg}; color: ${universePreset.palette.text}; font-family: Inter, system-ui, sans-serif; }
