@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.GeoffreyKnobloch/zerobloc-mcp",
   "title": "ZeroBloc MCP by NEANT TV",
-  "description": "Zero-dep AI game studio MCP: 6 3D & offline 2D starters, level reachability prover, offline PBR/sprite PNG & WAV SFX/music synths, pure-JS GLB inspector, itch.io ZIP exporter & inline vision playtester.",
+  "description": "Zero-dep AI game studio MCP: 6 3D & 2D starters, level prover, PBR/sprite/SFX/music, GLB audit & QA.",
   "version": "1.2.0",
   "websiteUrl": "https://geoffreyknobloch.github.io/zerobloc-mcp/",
   "repository": {
@@ -17,38 +17,12 @@
   ],
   "packages": [
     {
-      "registryType": "npm",
-      "identifier": "zerobloc-mcp",
-      "version": "1.2.0",
+      "registryType": "mcpb",
+      "identifier": "https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/download/v1.2.0/zerobloc-mcp.mcpb",
+      "fileSha256": "ff90eec28b2cf2492aac8d51726968ae7081908a902c4dccb5768cf4ff07020d",
       "transport": {
         "type": "stdio"
-      },
-      "environmentVariables": [
-        {
-          "name": "ZEROBLOC_WORKSPACE_ROOT",
-          "description": "Absolute local directory where ZeroBloc is permitted to scaffold games, generate assets/levels, export itch.io ZIPs, and write playtest screenshots.",
-          "isRequired": false,
-          "isSecret": false
-        },
-        {
-          "name": "ZEROBLOC_CHROME_PATH",
-          "description": "Optional explicit path to Chrome/Edge/Chromium for muted headless playtesting.",
-          "isRequired": false,
-          "isSecret": false
-        },
-        {
-          "name": "ZEROBLOC_BLENDER_PATH",
-          "description": "Optional explicit path to Blender 4.x/5.x for headless GLB studio lookdev polishing.",
-          "isRequired": false,
-          "isSecret": false
-        },
-        {
-          "name": "FAL_KEY",
-          "description": "Optional BYOK fal.ai API key for direct AI 3D model forging (not required for starters, CC0 PBR, offline PBR/sprites/SFX/music, level design, itch.io export, playtesting, or Blender polishing).",
-          "isRequired": false,
-          "isSecret": true
-        }
-      ]
+      }
     }
   ]
 }
