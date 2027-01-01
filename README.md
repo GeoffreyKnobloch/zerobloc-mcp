@@ -10,8 +10,11 @@
 
 <p align="center">
   <a href="https://github.com/GeoffreyKnobloch/zerobloc-mcp/actions/workflows/ci.yml"><img src="https://github.com/GeoffreyKnobloch/zerobloc-mcp/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://glama.ai/mcp/servers/GeoffreyKnobloch/zerobloc-mcp"><img src="https://glama.ai/mcp/servers/GeoffreyKnobloch/zerobloc-mcp/badges/score.svg" alt="ZeroBloc MCP on Glama" /></a>
+  <br />
   <a href="https://geoffreyknobloch.github.io/zerobloc-mcp/">Interactive Sandbox</a> ·
   <a href="https://neant.tv/tools/zerobloc-mcp">Docs on neant.tv</a> ·
+  <a href="https://registry.modelcontextprotocol.io/v0/servers?search=zerobloc-mcp">Official MCP Registry</a> ·
   <a href="https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest">Release v1.2.0</a> ·
   <a href="./LICENSE">MIT License</a>
 </p>
