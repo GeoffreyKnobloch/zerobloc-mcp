@@ -3,3 +3,7 @@ node_modules/
 .DS_Store
 scratch/
 
+
+*.mcpb
+SHA256SUMS.txt
+.release-notes.md
