@@ -97,6 +97,9 @@ select, textarea {
 }
 textarea { resize: vertical; min-height: 152px; color: #e2e8f0; }
 .swatch-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; font: 12px/1.4 var(--mono); color: var(--muted); flex-wrap: wrap; }
+.sfx-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.sfx-grid button { padding: 7px 8px; font-size: 12px; font-family: var(--mono); background: #0d1017; border-color: #2c3344; }
+.sfx-grid button:hover { border-color: var(--gold); color: var(--gold); background: rgba(255, 215, 0, 0.08); }
 .swatch { display: inline-flex; align-items: center; gap: 6px; }
 .swatch i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.22); display: inline-block; }
 #rules-output {

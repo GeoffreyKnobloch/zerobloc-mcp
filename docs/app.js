@@ -51,11 +51,44 @@ action light_strike:
   chip_damage: 2 hp
 invariants:
   - positive_speeds
+  - actions_have_recovery`,
+  platformer_3d: `game skyline_trial:
+  title: "Skyline Trial"
+physics:
+  tick_rate: 60 hz
+  gravity: 28 m/s2
+player:
+  max_hp: 100 hp
+  move_speed: 8.6 m/s
+  dash_speed: 13.5 m/s
+  jump_velocity: 12.2 m/s
+  coyote_time: 120 ms
+  input_buffer: 120 ms
+invariants:
+  - positive_speeds
+  - fixed_step_safe`,
+  topdown_roguelite: `game vault_swarm:
+  title: "Vault Swarm"
+physics:
+  tick_rate: 60 hz
+player:
+  max_hp: 100 hp
+  move_speed: 9.2 m/s
+  dash_speed: 22 m/s
+  dash_cooldown: 620 ms
+action pulse_bolt:
+  startup: 2 f
+  active: 3 f
+  recovery: 7 f
+  damage: 25 hp
+  chip_damage: 5 hp
+invariants:
+  - positive_speeds
   - actions_have_recovery`
 };
 
 const UNITS = { m: "length", cm: "length", ms: "time", s: "time", f: "frames", hp: "health", "m/s": "speed", "m/s2": "accel", deg: "angle", "%": "ratio", x: "mult", hz: "freq", pts: "score" };
-const FIELD_DIMS = { tick_rate: "freq", arena_radius: "length", reach: "length", max_hp: "health", damage: "health", chip_damage: "health", move_speed: "speed", dash_speed: "speed", dash_cooldown: "time", startup: "frames", active: "frames", recovery: "frames" };
+const FIELD_DIMS = { tick_rate: "freq", gravity: "accel", arena_radius: "length", reach: "length", max_hp: "health", damage: "health", chip_damage: "health", move_speed: "speed", dash_speed: "speed", jump_velocity: "speed", dash_cooldown: "time", coyote_time: "time", input_buffer: "time", startup: "frames", active: "frames", recovery: "frames" };
 
 const selTemplate = document.getElementById("sel-template");
 const selUniverse = document.getElementById("sel-universe");
@@ -190,6 +223,41 @@ document.getElementById("copy-setup").addEventListener("click", async () => {
     toast.textContent = "Copied to clipboard";
     setTimeout(() => { toast.textContent = ""; }, 2000);
   } catch { /* ignore */ }
+});
+
+// Live WebAudio procedural SFX audition matching zerobloc_generate_sfx presets
+let audioCtx = null;
+function playPreviewSfx(preset) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!audioCtx) audioCtx = new AC();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const cfg = {
+    jump: { type: "triangle", f0: 210, f1: 680, d: 0.2 },
+    dash: { type: "sawtooth", f0: 520, f1: 160, d: 0.18 },
+    laser: { type: "sawtooth", f0: 1180, f1: 180, d: 0.18 },
+    coin: { type: "sine", f0: 988, f1: 1319, d: 0.22 },
+    hit_heavy: { type: "square", f0: 150, f1: 42, d: 0.24 },
+    sword_slash: { type: "triangle", f0: 760, f1: 280, d: 0.18 },
+    shield_block: { type: "triangle", f0: 560, f1: 810, d: 0.2 },
+    powerup: { type: "sine", f0: 523, f1: 1046, d: 0.34 }
+  }[preset] || { type: "sine", f0: 520, f1: 880, d: 0.16 };
+  osc.type = cfg.type;
+  osc.frequency.setValueAtTime(cfg.f0, now);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(40, cfg.f1), now + cfg.d);
+  gain.gain.setValueAtTime(0.16, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + cfg.d);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + cfg.d + 0.02);
+  toast.textContent = `Played "${preset}" — generate WAV via: zerobloc sfx ${preset}`;
+  setTimeout(() => { if (toast.textContent.includes(preset)) toast.textContent = ""; }, 2400);
+}
+document.querySelectorAll("#sfx-grid button").forEach((btn) => {
+  btn.addEventListener("click", () => playPreviewSfx(btn.dataset.sfx));
 });
 
 rulesInput.value = RULES_SAMPLES.arena_action;

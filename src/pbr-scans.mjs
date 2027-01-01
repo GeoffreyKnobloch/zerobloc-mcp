@@ -130,7 +130,7 @@ export async function fetchPolyHavenAsset({
   dryRun = false
 } = {}) {
   const cleanId = assertSafeSlug(id, "Poly Haven asset id");
-  const assetType = ["textures", "hdris"].includes(type) ? type : "textures";
+  const assetType = ["textures", "hdris", "models"].includes(type) ? type : "textures";
   const resKey = ["1k", "2k"].includes(resolution) ? resolution : "1k";
   const safeProject = resolveInWorkspace(projectDir, workspaceRoot, { mustExist: false, allowRoot: true });
 
@@ -141,6 +141,39 @@ export async function fetchPolyHavenAsset({
     throw new Error(`Poly Haven asset "${cleanId}" not found (HTTP ${filesRes.status})`);
   }
   const files = await filesRes.json();
+
+  if (assetType === "models") {
+    const gltfNode = files?.gltf?.[resKey]?.gltf || files?.gltf?.["1k"]?.gltf || files?.gltf?.["2k"]?.gltf;
+    if (!gltfNode?.url) {
+      throw new Error(`No ${resKey} glTF/GLB model bundle found for Poly Haven asset "${cleanId}"`);
+    }
+    const targetDir = path.join(safeProject, "assets", "models", cleanId);
+    const plan = [{ role: "gltf", url: gltfNode.url, dest: path.join(targetDir, path.basename(new URL(gltfNode.url).pathname)) }];
+    const includes = gltfNode.include && typeof gltfNode.include === "object" ? gltfNode.include : {};
+    for (const [relPath, entry] of Object.entries(includes)) {
+      if (!entry?.url) continue;
+      const safeRel = path.normalize(relPath).replace(/^(\.\.[/\\])+/, "");
+      plan.push({ role: "include", url: entry.url, dest: path.join(targetDir, safeRel) });
+    }
+    if (dryRun) {
+      return { ok: true, dryRun: true, id: cleanId, type: assetType, license: "CC0", targetDir, files: plan };
+    }
+    const downloaded = [];
+    for (const item of plan) {
+      const bytes = await downloadBinary(item.url, item.dest);
+      downloaded.push({ role: item.role, dest: item.dest, bytes });
+    }
+    return {
+      ok: true,
+      dryRun: false,
+      id: cleanId,
+      type: assetType,
+      license: "CC0",
+      targetDir,
+      entryGltf: downloaded[0]?.dest || null,
+      files: downloaded
+    };
+  }
 
   if (assetType === "hdris") {
     const hdrUrl = pickUrl(files?.hdri, resKey, ["hdr", "exr"]);

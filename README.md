@@ -5,77 +5,65 @@
 <h1 align="center">ZeroBloc MCP — by <a href="https://neant.tv">NEANT TV</a></h1>
 
 <p align="center">
-  <strong>Stop shipping graybox AI games. Zero-dependency CLI &amp; MCP studio kit that gives learning developers and AI coding agents a real 3D starter, free CC0 PBR textures, an anti-slop scene gate, unit-checked game rules, Blender GLB polish, and muted headless Chrome playtesting.</strong>
+  <strong>The all-in-one, zero-dependency AI game dev MCP &amp; CLI. Works with ANY browser game (Three.js, Babylon, Phaser, PixiJS, Godot HTML5, Unity WebGL) plus 5 playable Zero-Bloc 3D starters, inline vision playtesting, pure-JS GLB inspection, offline .wav SFX synthesis, free CC0 Poly Haven PBR/3D models, unit-checked .neant rules, and headless Blender polish.</strong>
 </p>
 
 <p align="center">
-  <a href="https://geoffreyknobloch.github.io/zerobloc-mcp/">Interactive Demo</a> ·
-  <a href="https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest">Release &amp; Tarball</a> ·
-  <a href="./SECURITY.md">Security</a> ·
+  <a href="https://github.com/GeoffreyKnobloch/zerobloc-mcp/actions/workflows/ci.yml"><img src="https://github.com/GeoffreyKnobloch/zerobloc-mcp/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://geoffreyknobloch.github.io/zerobloc-mcp/">Interactive Sandbox</a> ·
+  <a href="https://neant.tv/tools/zerobloc-mcp">Docs on neant.tv</a> ·
+  <a href="https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest">Release v1.1.0</a> ·
   <a href="./LICENSE">MIT License</a>
 </p>
 
 ---
 
-> Built by **[NEANT TV](https://neant.tv)** while engineering our own browser WebGPU 3D games — extracted into a clean, zero-dependency, MIT-licensed starter kit and MCP server so learning developers can build genuinely good 3D games with AI at **$0 cost**.
+> Built by **[NEANT TV](https://neant.tv)** while engineering our own browser WebGPU 3D games — open-sourced with **0 runtime dependencies** so learning developers and AI coding agents can build, hear, inspect, and playtest genuinely great games at **$0 cost**.
 
 ---
 
-## Why Most AI-Made Games Feel Broken (And How ZeroBloc Fixes It)
+## Why ZeroBloc MCP Is the One Game-Dev MCP You Install First
 
-When you ask an AI coding agent to build a 3D game from scratch, five things usually go wrong:
-
-1. **Graybox cube slop:** Untextured `BoxGeometry` primitives with flat colors and harsh default lights.
-2. **Blind coding without playtesting:** The AI never boots the browser, never presses `WASD`, and never checks FPS or console errors.
-3. **Broken math & mixed units:** Mixing `ms` vs `s` or `cm` vs `m` breaks movement, hitboxes, and cooldowns.
-4. **Messy AI 3D models:** Raw `.glb` files float off the floor, arrive 20 meters tall, or look like shiny plastic.
-5. **Unreadable spaghetti code:** One 2,000-line file where a learning developer cannot understand fixed-step physics or game feel.
-
-**ZeroBloc MCP** solves all five inside one zero-dependency package:
-
-| Studio Layer | What You Get Out of the Box |
+| Capability | What It Unlocks for Your AI Agent & Workflow |
 | :--- | :--- |
-| **3 Playable Zero-Bloc Starters** | `arena_action` (hover-striker arena), `cozy_sandbox` (sunlit oak workshop), and `duel_combat` (frame-accurate 3D martial duel). Small readable ES modules (`feel.js`, `tweakStore.js`, `materials.js`, `sculptedKit.js`, `qualityGate.js`) + live **`[F2]` Studio Tweak Drawer**. |
-| **6 Calibrated Art Universes** | `broadcast_arena`, `cyber_rain`, `gothic_ruins`, `cozy_workshop`, `forza_daylight`, and `deep_space_noir` — three-point lighting, fog, and ACES filmic exposure calibrated from frame 1. |
-| **Free CC0 Photogrammetry PBR** | Built-in **Poly Haven** zero-auth search & downloader (`_diff/_nor/_arm` + HDRIs) — 100% commercial-safe CC0 surfaces with zero API keys. |
-| **Live Anti-Slop Scene Gate** | `zerobloc_audit_game` boots muted headless Chrome, runs `window.__ZEROBLOC_AUDIT__()`, rejects raw untextured primitive cubes and unlit world meshes, samples FPS, and captures screenshots. |
-| **Headless AI Playtesting** | `zerobloc_playtest_session` drives real timed keyboard inputs (`KeyW`, `Space`, `KeyJ`, `KeyK`, `F2`) in muted headless Chrome, checks state deltas, p95 frame pacing, console errors, and PNG keyframes. |
-| **`.neant` Unit-Checked Rules** | 1-page declarative game rules file where every number requires an explicit physical unit (`m`, `cm`, `ms`, `s`, `f`, `hp`, `m/s`, `deg`, `%`, `hz`) and compiles with balance invariants in `< 10 ms`. |
-| **Optional Blender GLB Polish & BYOK 3D Forge** | Bundled headless Blender 4.x/5.x studio polisher (`Y=0` pivot, metric scale, anti-plastic roughness, `LOD0 + LOD1`, preview render) + optional BYOK `FAL_KEY` smart 3D model routing (Hunyuan 3D / Rodin / TRELLIS.2 / Meshy). |
+| **Multimodal Headless Playtester** | `zerobloc_audit_game` & `zerobloc_playtest_session` boot muted headless Chrome on **any** local browser game (Three.js, Babylon, Phaser, Godot HTML5, Unity WebGL), drive real keyboard combos + mouse clicks/drags/wheel, catch 404 asset failures & console errors, verify `framesChanged`, test desktop & mobile viewports, and return **inline MCP vision images** so your AI actually *sees* the game. |
+| **5 Playable Zero-Bloc 3D Starters** | `arena_action`, `cozy_sandbox`, `duel_combat`, `platformer_3d` (coyote time + jump buffer + double jump), and `topdown_roguelite` (cursor aim + dodge-dash + drone waves) — clean ES modules + live **`[F2]` Studio Tweak Drawer** + `AGENTS.md` / `CLAUDE.md` / `.cursor/rules`. |
+| **Offline `.wav` Game SFX Synthesizer** | `zerobloc_generate_sfx` writes crisp, royalty-free 44.1 kHz `.wav` SFX (`jump`, `dash`, `laser`, `coin`, `hit_light`, `hit_heavy`, `explosion`, `sword_slash`, `footstep`, `powerup`, `ui_click`, `shield_block`) straight into `assets/sfx/` in `< 5 ms` — zero external audio URLs, works in any engine. |
+| **Pure-JS Binary `.glb` Inspector** | `zerobloc_inspect_glb` parses any `.glb` in `< 3 ms` with **no Blender required**: exact metric bounding box, floating `minY` pivot alerts, triangle counts, **exact animation clip names** (so AI never guesses `AnimationMixer` names), and glossy plastic material checks. |
+| **Free CC0 Poly Haven PBR, HDRIs & 3D Models** | `zerobloc_pbr_search` & `zerobloc_pbr_fetch` pull commercial-safe CC0 `_diff/_nor/_arm` textures, HDRIs, and photogrammetry 3D models with zero API keys or logins. |
+| **Universal Project Doctor** | `zerobloc_inspect_project` scans any existing game repo, detects the engine, maps assets, and flags unclamped `dt`, `setInterval` loops, missing resize handlers, and untextured cube slop. |
+| **`.neant` Unit-Checked Rules & Blender Polish** | Compiles physical-unit game balance (`m`, `ms`, `f`, `hp`, `m/s`, `hz`) with invariant proofs in `< 10 ms`, plus bundles a headless Blender 4.x/5.x GLB lookdev polisher (`Y=0` pivot, metric scale, `LOD0+LOD1`) and optional BYOK `FAL_KEY` 3D routing. |
+| **Built-In MCP Prompts & Resources** | Ships 3 slash prompts (`build_my_first_3d_game`, `upgrade_graybox_game`, `playtest_and_fix_loop`) and 2 cheat-sheet resources (`neant-grammar`, `game-feel-recipes`). |
 
 ---
 
 ## Quick Start (30 Seconds — Node.js 22+)
 
-Scaffold and launch your first playable Zero-Bloc 3D game with zero npm installs required:
-
 ```sh
-npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz init my-arena --template arena_action
-npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz dev ./my-arena
+# 1. Scaffold any of the 5 playable 3D starters
+npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz init my-platformer --template platformer_3d
+
+# 2. Generate royalty-free offline .wav sound effects
+npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz sfx jump --project ./my-platformer
+npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz sfx coin --project ./my-platformer
+
+# 3. Play locally (press F2 to live-tune physics & art universes!)
+npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz dev ./my-platformer
 ```
 
-Open `http://127.0.0.1:4173` and press **`F2`** to tweak movement speed, dash impulse, camera spring stiffness, HDR exposure, and Art Universes live while playing!
-
-Fetch real CC0 Poly Haven photogrammetry textures straight into your game:
+Audit any existing game project or inspect any `.glb`:
 
 ```sh
-npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz pbr fetch asphalt_04 --project ./my-arena
-```
-
-Audit and playtest your game from the terminal:
-
-```sh
-npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz audit ./my-arena --screenshot ./my-arena/frame.png
-npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz playtest ./my-arena --screenshots ./my-arena/shots
+npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz doctor ./my-game
+npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz inspect-glb ./my-game/assets/hero.glb
+npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz audit http://localhost:5173 --viewport mobile
 ```
 
 ---
 
 ## Connect to Your AI Coding Agent (MCP)
 
-Works with **Antigravity**, **Claude Code**, **Cursor**, **OpenAI Codex**, and **Windsurf**.
-
-### `mcp_config.json` (Antigravity / Cursor / Claude Desktop)
+Works natively with **Antigravity**, **Claude Code**, **Cursor**, **OpenAI Codex**, **Claude Desktop**, and **Windsurf**.
 
 ```json
 {
@@ -100,33 +88,25 @@ Works with **Antigravity**, **Claude Code**, **Cursor**, **OpenAI Codex**, and *
 npx skills add GeoffreyKnobloch/zerobloc-mcp
 ```
 
-Every scaffolded project also includes ready-to-use **`AGENTS.md`**, **`CLAUDE.md`**, and **`.cursor/rules/zerobloc.mdc`** so your AI agent automatically follows Zero-Bloc standards.
-
 ---
 
-## MCP Tool Reference (10 Tools)
+## Full MCP Surface (13 Tools · 3 Prompts · 2 Resources)
 
 | Tool | Purpose |
 | :--- | :--- |
-| `zerobloc_list_universes` | Lists all 6 calibrated Art Universes and their curated CC0 Poly Haven PBR starter packs. |
-| `zerobloc_init_game` | Scaffolds a playable Zero-Bloc 3D project (`arena_action`, `cozy_sandbox`, or `duel_combat`). |
-| `zerobloc_validate_spec` | Checks `spec.json` for Zero-Bloc compliance (no graybox/placeholder plans, valid tick rate, real asset plan). |
-| `zerobloc_compile_rules` | Parses, unit-checks, proves balance invariants, and compiles `rules.neant` to JS or TypeScript. |
-| `zerobloc_pbr_search` | Searches free CC0 Poly Haven photogrammetry textures, HDRIs, and models. |
-| `zerobloc_pbr_fetch` | Downloads CC0 Poly Haven `_diff/_nor/_arm` maps or HDRIs straight into `assets/pbr/` or `assets/hdri/`. |
-| `zerobloc_audit_game` | Boots muted headless Chrome, runs `window.__ZEROBLOC_AUDIT__()`, samples FPS, checks errors, saves optional PNG. |
-| `zerobloc_playtest_session` | Sends timed keyboard actions (`hold`/`tap`/`wait`/`screenshot`), verifies movement/state deltas & frame pacing. |
-| `zerobloc_forge_3d` | Smart 3D model routing + anti-slop prompts offline, or direct BYOK `FAL_KEY` GLB generation. |
-| `zerobloc_polish_glb` | Runs bundled headless Blender 4.x/5.x studio polisher (`Y=0`, metric scale, `LOD0+LOD1`, preview PNG). |
-
----
-
-## Security & Privacy
-
-- **Canonical realpath workspace jail:** All reads/writes are strictly confined inside `--workspace` / `ZEROBLOC_WORKSPACE_ROOT` (traversal, UNC paths, null bytes, and escaping symlinks are rejected).
-- **Localhost-only browser auditing:** `zerobloc_audit_game` and `zerobloc_playtest_session` only navigate to `localhost` / `127.0.0.1`.
-- **Silent, clean headless browser:** Always launches Chrome with `--headless=new --mute-audio` and closes cleanly via CDP `Browser.close` in `finally`.
-- **Zero telemetry & BYOK:** No accounts, no tracking, no paid subscriptions required. See [SECURITY.md](SECURITY.md).
+| `zerobloc_list_universes` | Lists 6 calibrated Art Universes & free CC0 Poly Haven PBR starter packs. |
+| `zerobloc_init_game` | Scaffolds `arena_action`, `cozy_sandbox`, `duel_combat`, `platformer_3d`, or `topdown_roguelite`. |
+| `zerobloc_inspect_project` | Diagnoses ANY existing game repo (engine, assets, unclamped `dt`, missing resize, graybox slop). |
+| `zerobloc_validate_spec` | Rejects placeholder/graybox plans and enforces fixed-step + real asset specs. |
+| `zerobloc_compile_rules` | Unit-checks (`m`, `ms`, `f`, `hp`, `m/s`, `hz`) and compiles `rules.neant` to JS/TS. |
+| `zerobloc_pbr_search` | Searches free CC0 Poly Haven textures, HDRIs, and 3D models. |
+| `zerobloc_pbr_fetch` | Downloads CC0 Poly Haven PBR maps, HDRIs, or 3D glTF bundles into `assets/`. |
+| `zerobloc_generate_sfx` | Synthesizes 12 royalty-free 44.1 kHz `.wav` SFX offline into `assets/sfx/`. |
+| `zerobloc_inspect_glb` | Pure-JS binary `.glb` audit in `< 3 ms`: bounds, pivot `minY`, tris, **animation clip names**, roughness. |
+| `zerobloc_audit_game` | Muted headless Chrome audit (desktop/mobile) + 404 tracking + FPS + **inline vision screenshot**. |
+| `zerobloc_playtest_session` | Scripted playtest (`hold`, `tap`, `combo`, `mouseMove`, `mouseClick`, `mouseDrag`, `wheel`, `eval`, `screenshot`) + frame-diff + **inline vision keyframes**. |
+| `zerobloc_forge_3d` | Smart 3D generator routing + anti-slop prompts offline, or BYOK `FAL_KEY` generation. |
+| `zerobloc_polish_glb` | Headless Blender 4.x/5.x studio polisher (`Y=0` pivot, metric scale, `LOD0+LOD1`, preview PNG). |
 
 ---
 

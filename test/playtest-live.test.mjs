@@ -31,6 +31,8 @@ test("muted headless Chrome audits and playtests a freshly scaffolded ZeroBloc g
     assert.equal(audit.hasCanvas, true, `Expected live canvas: ${JSON.stringify(audit)}`);
     assert.equal(audit.consoleErrors.length, 0, `Console errors: ${audit.consoleErrors.join("; ")}`);
     assert.equal(audit.pageErrors.length, 0, `Page errors: ${audit.pageErrors.join("; ")}`);
+    assert.equal(audit.failedRequests.length, 0, `Failed network requests: ${JSON.stringify(audit.failedRequests)}`);
+    assert.ok(Array.isArray(audit._inlineImages) && audit._inlineImages.length === 1, "Expected inline vision screenshot");
     assert.ok(audit.sceneAudit, "Expected window.__ZEROBLOC_AUDIT__ result");
     assert.equal(audit.sceneAudit.ok, true, `Zero-Bloc audit failed: ${JSON.stringify(audit.sceneAudit)}`);
     assert.equal(audit.sceneAudit.rawBlocCount, 0);
@@ -43,13 +45,15 @@ test("muted headless Chrome audits and playtests a freshly scaffolded ZeroBloc g
       screenshotDir: path.join(tmp, "shots"),
       actions: [
         { type: "screenshot", label: "boot" },
-        { type: "hold", key: "KeyW", durationMs: 550 },
+        { type: "combo", keys: ["KeyW", "KeyD"], durationMs: 550 },
         { type: "tap", key: "Space" },
-        { type: "hold", key: "KeyD", durationMs: 450 },
+        { type: "mouseMove", x: 640, y: 360 },
         { type: "screenshot", label: "moved" }
       ]
     });
     assert.equal(playtest.ok, true, `Playtest failed: ${JSON.stringify(playtest)}`);
+    assert.equal(playtest.framesChanged, true, "Expected before/after screenshots to differ after movement");
+    assert.ok(Array.isArray(playtest._inlineImages) && playtest._inlineImages.length === 2, "Expected 2 inline keyframes");
     assert.ok(playtest.finalState, "Expected live game state telemetry");
     // Verify player actually moved after holding W + Space + D!
     const movedDist = Math.hypot(

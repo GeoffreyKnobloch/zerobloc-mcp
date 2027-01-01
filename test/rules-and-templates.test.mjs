@@ -64,10 +64,10 @@ invariants:
   assert.match(valid.code, /export type GameRules/);
 });
 
-test("scaffoldGameProject builds valid, syntax-clean projects for all 3 templates", () => {
+test("scaffoldGameProject builds valid, syntax-clean projects for all 5 templates", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "zb-tpl-"));
   try {
-    for (const template of ["arena_action", "cozy_sandbox", "duel_combat"]) {
+    for (const template of ["arena_action", "cozy_sandbox", "duel_combat", "platformer_3d", "topdown_roguelite"]) {
       const res = scaffoldGameProject({
         name: `demo-${template}`,
         template,

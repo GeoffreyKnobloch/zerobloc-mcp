@@ -32,12 +32,101 @@ const TEMPLATE_DEFAULTS = Object.freeze({
     tagline: "Frame-accurate 3D martial duel in moonlit stone ruins powered by unit-checked rules.neant.",
     summary: "Face a reactive sparring construct inside a moonlit basalt ring using Light Strike, Heavy Strike, Dash, and Guard with real hitstop freeze-frames compiled from rules.neant.",
     controls: ["WASD: Footwork", "J: Light Strike", "K: Heavy Strike", "L / Space: Dash", "Shift: Guard", "F2: Studio Tweak Drawer"]
+  },
+  platformer_3d: {
+    universe: "forza_daylight",
+    tagline: "Sculpted 3D floating-island obstacle course with coyote time, jump buffering & double jump.",
+    summary: "Leap across elevated sculpted basalt platforms and moving bridges with forgiving coyote time, jump buffering, and double jumps to reach glowing summit beacons.",
+    controls: ["WASD / Arrows: Move", "Space: Jump / Double Jump", "Shift: Sprint", "F2: Studio Tweak Drawer"]
+  },
+  topdown_roguelite: {
+    universe: "cyber_rain",
+    tagline: "Top-down sculpted vault shooter with cursor aiming, dodge-dash i-frames, wave drones & hitstop.",
+    summary: "Aim toward your cursor to fire energy bolts, dodge-dash through incoming sentinel drones with invulnerability frames, and clear escalating arena waves.",
+    controls: ["WASD / Arrows: Move", "Mouse / J: Aim & Fire", "Space: Dodge Dash", "F2: Studio Tweak Drawer"]
   }
 });
 
 function buildRulesNeant({ id, title, template }) {
   if (template === "duel_combat") {
+    if (template === "platformer_3d") {
     return `# ${title} — Declarative Unit-Checked Game Rules (.neant)
+# Edit any number with its physical unit, then run: zerobloc rules src/game/rules.neant src/game/rules.generated.js
+
+game ${id}:
+  title: "${title}"
+  mode: platformer_3d
+
+physics:
+  tick_rate: 60 hz
+  gravity: 28 m/s2
+  arena_radius: 22 m
+
+camera:
+  camera_distance: 10.5 m
+  camera_height: 5.8 m
+  fov: 52 deg
+
+player:
+  max_hp: 100 hp
+  move_speed: 8.6 m/s
+  dash_speed: 13.5 m/s
+  jump_velocity: 12.2 m/s
+  coyote_time: 120 ms
+  input_buffer: 120 ms
+  score_per_goal: 250 pts
+
+invariants:
+  - positive_speeds
+  - fixed_step_safe
+  - hp_positive
+`;
+  }
+
+  if (template === "topdown_roguelite") {
+    return `# ${title} — Declarative Unit-Checked Game Rules (.neant)
+# Edit any number with its physical unit, then run: zerobloc rules src/game/rules.neant src/game/rules.generated.js
+
+game ${id}:
+  title: "${title}"
+  mode: topdown_roguelite
+
+physics:
+  tick_rate: 60 hz
+  gravity: 22 m/s2
+  arena_radius: 16 m
+
+camera:
+  camera_distance: 12 m
+  camera_height: 15.5 m
+  fov: 44 deg
+
+player:
+  max_hp: 100 hp
+  move_speed: 9.2 m/s
+  dash_speed: 22 m/s
+  dash_cooldown: 620 ms
+  score_per_goal: 100 pts
+
+action pulse_bolt:
+  startup: 2 f
+  active: 3 f
+  recovery: 7 f
+  hitstop: 2 f
+  damage: 25 hp
+  chip_damage: 5 hp
+  reach: 16 m
+  pushback: 6 m/s
+
+invariants:
+  - positive_speeds
+  - fixed_step_safe
+  - actions_have_recovery
+  - hp_positive
+`;
+  }
+
+  return `# ${title} — Declarative Unit-Checked Game Rules (.neant)
 # Edit any number with its physical unit, then run: zerobloc rules src/game/rules.neant src/game/rules.generated.js
 
 game ${id}:
@@ -90,7 +179,84 @@ invariants:
   }
 
   if (template === "cozy_sandbox") {
+    if (template === "platformer_3d") {
     return `# ${title} — Declarative Unit-Checked Game Rules (.neant)
+# Edit any number with its physical unit, then run: zerobloc rules src/game/rules.neant src/game/rules.generated.js
+
+game ${id}:
+  title: "${title}"
+  mode: platformer_3d
+
+physics:
+  tick_rate: 60 hz
+  gravity: 28 m/s2
+  arena_radius: 22 m
+
+camera:
+  camera_distance: 10.5 m
+  camera_height: 5.8 m
+  fov: 52 deg
+
+player:
+  max_hp: 100 hp
+  move_speed: 8.6 m/s
+  dash_speed: 13.5 m/s
+  jump_velocity: 12.2 m/s
+  coyote_time: 120 ms
+  input_buffer: 120 ms
+  score_per_goal: 250 pts
+
+invariants:
+  - positive_speeds
+  - fixed_step_safe
+  - hp_positive
+`;
+  }
+
+  if (template === "topdown_roguelite") {
+    return `# ${title} — Declarative Unit-Checked Game Rules (.neant)
+# Edit any number with its physical unit, then run: zerobloc rules src/game/rules.neant src/game/rules.generated.js
+
+game ${id}:
+  title: "${title}"
+  mode: topdown_roguelite
+
+physics:
+  tick_rate: 60 hz
+  gravity: 22 m/s2
+  arena_radius: 16 m
+
+camera:
+  camera_distance: 12 m
+  camera_height: 15.5 m
+  fov: 44 deg
+
+player:
+  max_hp: 100 hp
+  move_speed: 9.2 m/s
+  dash_speed: 22 m/s
+  dash_cooldown: 620 ms
+  score_per_goal: 100 pts
+
+action pulse_bolt:
+  startup: 2 f
+  active: 3 f
+  recovery: 7 f
+  hitstop: 2 f
+  damage: 25 hp
+  chip_damage: 5 hp
+  reach: 16 m
+  pushback: 6 m/s
+
+invariants:
+  - positive_speeds
+  - fixed_step_safe
+  - actions_have_recovery
+  - hp_positive
+`;
+  }
+
+  return `# ${title} — Declarative Unit-Checked Game Rules (.neant)
 # Edit any number with its physical unit, then run: zerobloc rules src/game/rules.neant src/game/rules.generated.js
 
 game ${id}:
@@ -118,6 +284,83 @@ player:
 invariants:
   - positive_speeds
   - fixed_step_safe
+  - hp_positive
+`;
+  }
+
+  if (template === "platformer_3d") {
+    return `# ${title} — Declarative Unit-Checked Game Rules (.neant)
+# Edit any number with its physical unit, then run: zerobloc rules src/game/rules.neant src/game/rules.generated.js
+
+game ${id}:
+  title: "${title}"
+  mode: platformer_3d
+
+physics:
+  tick_rate: 60 hz
+  gravity: 28 m/s2
+  arena_radius: 22 m
+
+camera:
+  camera_distance: 10.5 m
+  camera_height: 5.8 m
+  fov: 52 deg
+
+player:
+  max_hp: 100 hp
+  move_speed: 8.6 m/s
+  dash_speed: 13.5 m/s
+  jump_velocity: 12.2 m/s
+  coyote_time: 120 ms
+  input_buffer: 120 ms
+  score_per_goal: 250 pts
+
+invariants:
+  - positive_speeds
+  - fixed_step_safe
+  - hp_positive
+`;
+  }
+
+  if (template === "topdown_roguelite") {
+    return `# ${title} — Declarative Unit-Checked Game Rules (.neant)
+# Edit any number with its physical unit, then run: zerobloc rules src/game/rules.neant src/game/rules.generated.js
+
+game ${id}:
+  title: "${title}"
+  mode: topdown_roguelite
+
+physics:
+  tick_rate: 60 hz
+  gravity: 22 m/s2
+  arena_radius: 16 m
+
+camera:
+  camera_distance: 12 m
+  camera_height: 15.5 m
+  fov: 44 deg
+
+player:
+  max_hp: 100 hp
+  move_speed: 9.2 m/s
+  dash_speed: 22 m/s
+  dash_cooldown: 620 ms
+  score_per_goal: 100 pts
+
+action pulse_bolt:
+  startup: 2 f
+  active: 3 f
+  recovery: 7 f
+  hitstop: 2 f
+  damage: 25 hp
+  chip_damage: 5 hp
+  reach: 16 m
+  pushback: 6 m/s
+
+invariants:
+  - positive_speeds
+  - fixed_step_safe
+  - actions_have_recovery
   - hp_positive
 `;
   }
@@ -183,7 +426,15 @@ function buildSpecJson({ id, title, template, universePreset }) {
       pbrScans: [...universePreset.recommendedPbrScans],
       hdri: universePreset.recommendedHdri,
       sculptedAssemblies: [
-        template === "cozy_sandbox" ? "workshop_hero_and_furniture_kit" : template === "duel_combat" ? "sculpted_duelist_constructs_and_ring" : "hover_striker_and_energy_beacons"
+        template === "cozy_sandbox"
+          ? "workshop_hero_and_furniture_kit"
+          : template === "duel_combat"
+            ? "sculpted_duelist_constructs_and_ring"
+            : template === "platformer_3d"
+              ? "floating_basalt_platforms_and_runner"
+              : template === "topdown_roguelite"
+                ? "vault_striker_and_sentinel_drones"
+                : "hover_striker_and_energy_beacons"
       ],
       models: []
     }
@@ -881,6 +1132,49 @@ export function createMartialConstruct(armorMat, accentMat, glowHex = "#ffd700")
   return markCrafted(group, "SculptedMartialConstruct");
 }
 
+export function createFloatingPlatform(radius, height, stoneMat, goldMat) {
+  const group = new THREE.Group();
+  const topGeo = new THREE.CircleGeometry(radius, 24);
+  topGeo.rotateX(-Math.PI / 2);
+  const top = new THREE.Mesh(topGeo, stoneMat);
+  top.position.y = height * 0.5;
+  group.add(top);
+
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 0.72, height, 12), stoneMat);
+  group.add(body);
+
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(radius + 0.04, 0.06, 8, 32), goldMat);
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = height * 0.48;
+  group.add(rim);
+
+  return markCrafted(group, "SculptedFloatingPlatform");
+}
+
+export function createSentinelDrone(metalMat, goldMat, glowHex = "#ef4444") {
+  const group = new THREE.Group();
+  const eyeMat = new THREE.MeshStandardMaterial({
+    color: glowHex,
+    emissive: new THREE.Color(glowHex),
+    emissiveIntensity: 1.5,
+    roughness: 0.2,
+    metalness: 0.7
+  });
+  const shell = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 1), metalMat);
+  shell.position.y = 1.05;
+  group.add(shell);
+
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.06, 8, 24), goldMat);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 1.05;
+  group.add(ring);
+
+  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), eyeMat);
+  core.position.set(0, 1.05, 0.48);
+  group.add(core);
+  return markCrafted(group, "SculptedSentinelDrone");
+}
+
 export function createWorkshopProps(woodMat, goldMat, stoneMat) {
   const group = new THREE.Group();
 
@@ -1028,6 +1322,8 @@ import {
   createHoverStriker,
   createEnergyBeacon,
   createMartialConstruct,
+  createFloatingPlatform,
+  createSentinelDrone,
   createWorkshopProps
 } from "../engine/sculptedKit.js";
 import { auditSceneQuality } from "../engine/qualityGate.js";
@@ -1153,12 +1449,23 @@ const state = {
   attackKind: "",
   guarding: false,
   interacted: 0,
+  grounded: true,
+  jumpsLeft: 2,
+  coyoteTimer: 0,
+  jumpBufferTimer: 0,
+  fireCooldown: 0,
+  wave: 1,
+  aimX: 0,
+  aimZ: -1,
   elapsed: 0
 };
 
 let heroMesh;
 let rivalMesh = null;
 const beacons = [];
+const platforms = [];
+const drones = [];
+const projectiles = [];
 
 if (TEMPLATE === "duel_combat") {
   heroMesh = createMartialConstruct(metalMat, goldMat, "#ffd700");
@@ -1176,6 +1483,36 @@ if (TEMPLATE === "duel_combat") {
     beacon.userData.lit = false;
     beacons.push(beacon);
     scene.add(beacon);
+  }
+} else if (TEMPLATE === "platformer_3d") {
+  heroMesh = createMartialConstruct(metalMat, goldMat, "#ffd700");
+  scene.add(heroMesh);
+  const layout = [
+    { x: 0, y: 1.4, z: -5.2, r: 2.3, moveAmp: 0 },
+    { x: 4.4, y: 2.9, z: -8.6, r: 2.1, moveAmp: 1.4 },
+    { x: 0.4, y: 4.5, z: -12.0, r: 2.4, moveAmp: 0 },
+    { x: -4.6, y: 3.2, z: -6.8, r: 2.0, moveAmp: 1.2 }
+  ];
+  for (const p of layout) {
+    const mesh = createFloatingPlatform(p.r, 0.7, stoneMat, goldMat);
+    mesh.position.set(p.x, p.y - 0.35, p.z);
+    scene.add(mesh);
+    platforms.push({ ...p, baseX: p.x, mesh });
+  }
+  const summit = createEnergyBeacon(goldMat, "#ffd700");
+  summit.position.set(0.4, 4.5, -12.0);
+  beacons.push(summit);
+  scene.add(summit);
+} else if (TEMPLATE === "topdown_roguelite") {
+  heroMesh = createHoverStriker(metalMat, goldMat, "#f59e0b");
+  scene.add(heroMesh);
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + 0.5;
+    const drone = createSentinelDrone(stoneMat, goldMat, "#ef4444");
+    drone.position.set(Math.cos(a) * 10.5, 0, Math.sin(a) * 10.5);
+    drone.userData.hp = 50;
+    drones.push(drone);
+    scene.add(drone);
   }
 } else {
   heroMesh = createHoverStriker(metalMat, goldMat, "#38bdf8");
@@ -1200,13 +1537,48 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   keys.add(e.code);
-  if (e.code === "Space" || e.code === "KeyL") triggerDash();
+  if (TEMPLATE === "platformer_3d" && e.code === "Space") {
+    state.jumpBufferTimer = GAME_RULES.player?.input_buffer?.base || 0.12;
+  } else if (e.code === "Space" || e.code === "KeyL") {
+    triggerDash();
+  }
   if (TEMPLATE === "duel_combat" && e.code === "KeyJ") triggerStrike("light_strike");
   if (TEMPLATE === "duel_combat" && e.code === "KeyK") triggerStrike("heavy_strike");
+  if (TEMPLATE === "topdown_roguelite" && e.code === "KeyJ") triggerBolt();
   if (TEMPLATE === "cozy_sandbox" && (e.code === "KeyE" || e.code === "Space")) triggerInteract();
 });
 window.addEventListener("keyup", (e) => keys.delete(e.code));
+window.addEventListener("mousemove", (e) => {
+  if (TEMPLATE !== "topdown_roguelite") return;
+  const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+  const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+  const len = Math.hypot(nx, ny);
+  if (len > 0.05) { state.aimX = nx / len; state.aimZ = ny / len; }
+});
+window.addEventListener("mousedown", () => {
+  audio.unlock();
+  if (TEMPLATE === "topdown_roguelite") triggerBolt();
+});
 document.getElementById("btn-tweaks")?.addEventListener("click", () => drawer.toggle());
+
+function triggerBolt() {
+  if (state.fireCooldown > 0) return;
+  state.fireCooldown = 0.18;
+  const boltMat = new THREE.MeshStandardMaterial({
+    color: "#ffd700",
+    emissive: new THREE.Color("#ffd700"),
+    emissiveIntensity: 1.8,
+    roughness: 0.2,
+    metalness: 0.5
+  });
+  const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), boltMat);
+  mesh.userData.zeroblocCrafted = true;
+  mesh.castShadow = true;
+  mesh.position.set(state.pos.x, 0.85, state.pos.z);
+  scene.add(mesh);
+  projectiles.push({ mesh, vx: state.aimX * 26, vz: state.aimZ * 26, life: 1.1 });
+  audio.playDash();
+}
 
 function triggerDash() {
   if (state.dashCooldown > 0) return;
@@ -1324,6 +1696,102 @@ function simulateStep(dt) {
     }
     rivalMesh.rotation.y = Math.atan2(state.pos.x - rivalMesh.position.x, state.pos.z - rivalMesh.position.z);
   }
+
+  // 3D Platformer vertical physics: gravity, coyote time, jump buffering & double jump
+  if (TEMPLATE === "platformer_3d") {
+    const grav = GAME_RULES.physics?.gravity?.base || 28;
+    const jumpVel = GAME_RULES.player?.jump_velocity?.base || 12.2;
+    state.coyoteTimer = state.grounded ? (GAME_RULES.player?.coyote_time?.base || 0.12) : Math.max(0, state.coyoteTimer - dt);
+    state.jumpBufferTimer = Math.max(0, state.jumpBufferTimer - dt);
+
+    if (state.jumpBufferTimer > 0 && (state.coyoteTimer > 0 || state.jumpsLeft > 0)) {
+      state.vel.y = jumpVel;
+      state.grounded = false;
+      state.coyoteTimer = 0;
+      state.jumpBufferTimer = 0;
+      state.jumpsLeft = Math.max(0, state.jumpsLeft - 1);
+      audio.playDash();
+    }
+
+    state.vel.y -= grav * dt;
+    state.pos.y += state.vel.y * dt;
+    let landedY = 0;
+    let supported = state.pos.y <= 0;
+
+    for (const p of platforms) {
+      if (p.moveAmp > 0) {
+        p.x = p.baseX + Math.sin(state.elapsed * 1.4) * p.moveAmp;
+        p.mesh.position.x = p.x;
+      }
+      const d = Math.hypot(state.pos.x - p.x, state.pos.z - p.z);
+      if (d <= p.r && state.pos.y <= p.y + 0.15 && state.pos.y >= p.y - 0.65 && state.vel.y <= 0) {
+        landedY = Math.max(landedY, p.y);
+        supported = true;
+      }
+    }
+    if (supported && state.vel.y <= 0) {
+      state.pos.y = landedY;
+      state.vel.y = 0;
+      state.grounded = true;
+      state.jumpsLeft = 2;
+    } else {
+      state.grounded = false;
+    }
+    for (const b of beacons) {
+      if (state.pos.distanceTo(b.position) < 1.9) {
+        state.score += GAME_RULES.player?.score_per_goal?.base || 250;
+        state.combo++;
+        state.pos.set(0, 0, 0);
+        hitstop.trigger(4, 0.35);
+        audio.playCollect();
+      }
+    }
+  }
+
+  // Top-down roguelite bolts & sentinel drone waves
+  if (TEMPLATE === "topdown_roguelite") {
+    state.fireCooldown = Math.max(0, state.fireCooldown - dt);
+    state.yaw = Math.atan2(state.aimX, state.aimZ);
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const p = projectiles[i];
+      p.mesh.position.x += p.vx * dt;
+      p.mesh.position.z += p.vz * dt;
+      p.life -= dt;
+      let hit = false;
+      for (const d of drones) {
+        if (d.position.distanceTo(p.mesh.position) < 1.15) {
+          d.userData.hp -= 25;
+          d.position.x += p.vx * 0.04;
+          d.position.z += p.vz * 0.04;
+          hitstop.trigger(2, 0.2);
+          audio.playHit(false);
+          hit = true;
+          if (d.userData.hp <= 0) {
+            state.score += 100;
+            const a = rng.range(0, Math.PI * 2);
+            d.position.set(Math.cos(a) * (arenaRadius - 2.4), 0, Math.sin(a) * (arenaRadius - 2.4));
+            d.userData.hp = 50 + state.wave * 10;
+            state.combo++;
+          }
+          break;
+        }
+      }
+      if (hit || p.life <= 0) {
+        scene.remove(p.mesh);
+        projectiles.splice(i, 1);
+      }
+    }
+    for (const d of drones) {
+      const toHero = state.pos.clone().sub(d.position);
+      const dist = toHero.length();
+      if (dist > 1.2) {
+        toHero.normalize();
+        d.position.x += toHero.x * 3.1 * dt;
+        d.position.z += toHero.z * 3.1 * dt;
+      }
+      d.rotation.y += dt * 1.8;
+    }
+  }
 }
 
 // 8. Render Loop + Live Telemetry & Zero-Bloc Audit Hook
@@ -1350,7 +1818,11 @@ function renderFrame(now) {
   }
 
   // Sync visual meshes
-  heroMesh.position.set(state.pos.x, TEMPLATE === "arena_action" ? Math.sin(state.elapsed * 4.5) * 0.08 : 0, state.pos.z);
+  heroMesh.position.set(
+    state.pos.x,
+    TEMPLATE === "platformer_3d" ? state.pos.y : (TEMPLATE === "arena_action" ? Math.sin(state.elapsed * 4.5) * 0.08 : 0),
+    state.pos.z
+  );
   heroMesh.rotation.y = state.yaw;
   if (heroMesh.userData.weaponPivot) {
     heroMesh.userData.weaponPivot.rotation.x = state.attackTimer > 0 ? -Math.sin(state.attackTimer * 20) * 1.15 : 0;
@@ -1414,7 +1886,11 @@ if (hudHint) {
     ? "WASD Move · J Light · K Heavy · L Dash · Shift Guard · F2 Tweaks"
     : TEMPLATE === "cozy_sandbox"
       ? "WASD Walk · E / Space Interact · F2 Studio Tweaks"
-      : "WASD Move · Space Dash · F2 Studio Tweaks";
+      : TEMPLATE === "platformer_3d"
+        ? "WASD Move · Space Jump / Double Jump · F2 Studio Tweaks"
+        : TEMPLATE === "topdown_roguelite"
+          ? "WASD Move · Click / J Fire · Space Dodge Dash · F2 Tweaks"
+          : "WASD Move · Space Dash · F2 Studio Tweaks";
 }
 
 requestAnimationFrame(renderFrame);

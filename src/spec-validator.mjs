@@ -5,7 +5,13 @@
 // ============================================================================
 import { VALID_UNIVERSE_IDS } from "./universes.mjs";
 
-export const VALID_TEMPLATES = Object.freeze(["arena_action", "cozy_sandbox", "duel_combat"]);
+export const VALID_TEMPLATES = Object.freeze([
+  "arena_action",
+  "cozy_sandbox",
+  "duel_combat",
+  "platformer_3d",
+  "topdown_roguelite"
+]);
 
 export const VALID_GENRES = Object.freeze([
   "arena_action",

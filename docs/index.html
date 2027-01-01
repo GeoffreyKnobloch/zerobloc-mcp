@@ -39,7 +39,7 @@
           <a class="primary" href="#setup">Start in 30 seconds <span aria-hidden="true">↓</span></a>
           <a class="link" href="https://neant.tv/?utm_source=zerobloc&amp;utm_medium=hero&amp;utm_campaign=developer_tools">Play NEANT TV WebGPU games <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="details">v1.0.0 &nbsp; / &nbsp; MIT license &nbsp; / &nbsp; 0 runtime dependencies &nbsp; / &nbsp; Node 22+</p>
+        <p class="details">v1.1.0 &nbsp; / &nbsp; MIT license &nbsp; / &nbsp; 13 MCP tools · 3 Prompts · 0 dependencies &nbsp; / &nbsp; Node 22+</p>
       </div>
 
       <div class="demo" id="demo">
@@ -50,8 +50,10 @@
               <div class="label"><strong>01</strong> Starter template</div>
               <select id="sel-template" aria-label="Starter template">
                 <option value="arena_action">arena_action (Hover Arena)</option>
-                <option value="cozy_sandbox">cozy_sandbox (Oak Workshop)</option>
+                <option value="platformer_3d">platformer_3d (Coyote Platformer)</option>
+                <option value="topdown_roguelite">topdown_roguelite (Vault Shooter)</option>
                 <option value="duel_combat">duel_combat (3D Martial Duel)</option>
+                <option value="cozy_sandbox">cozy_sandbox (Oak Workshop)</option>
               </select>
             </div>
             <div>
@@ -75,25 +77,40 @@
           </div>
           <textarea id="rules-input" rows="8" spellcheck="false" aria-label="Neant rules editor"></textarea>
           <pre id="rules-output" aria-live="polite"></pre>
+
+          <div class="row" style="margin-top:14px;">
+            <span class="label"><strong>04</strong> Live Offline <code>.wav</code> SFX Synth</span>
+            <span class="muted">Click to audition</span>
+          </div>
+          <div class="sfx-grid" id="sfx-grid" aria-label="Procedural game sound effect audition">
+            <button type="button" data-sfx="jump">Jump</button>
+            <button type="button" data-sfx="dash">Dash</button>
+            <button type="button" data-sfx="laser">Laser</button>
+            <button type="button" data-sfx="coin">Coin</button>
+            <button type="button" data-sfx="hit_heavy">Hit Heavy</button>
+            <button type="button" data-sfx="sword_slash">Slash</button>
+            <button type="button" data-sfx="shield_block">Block</button>
+            <button type="button" data-sfx="powerup">Powerup</button>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="pillars">
       <div class="pillar">
-        <p class="eyebrow">01 · Clean Starter Code</p>
-        <h3>Learn real game architecture.</h3>
-        <p>Every scaffold splits fixed-step physics (<code>feel.js</code>), live <code>[F2]</code> sliders (<code>tweakStore.js</code>), sculpted PBR geometry, and the scene quality gate into readable ES modules you can actually understand.</p>
+        <p class="eyebrow">01 · Any Engine + 5 Starters</p>
+        <h3>Works on your existing game too.</h3>
+        <p>Start fresh with 5 readable 3D genres (including coyote-time platformer &amp; top-down roguelite) OR point <code>zerobloc doctor</code> and our playtester at any Three.js, Babylon, Phaser, Godot HTML5, or Unity WebGL build.</p>
       </div>
       <div class="pillar">
-        <p class="eyebrow">02 · Free CC0 Textures</p>
-        <h3>Real photogrammetry, $0 cost.</h3>
-        <p>Search and pull CC0 Poly Haven diffuse, normal, and ARM roughness maps plus HDRIs straight into <code>assets/pbr/</code> — zero accounts, zero API keys, 100% commercial-safe.</p>
+        <p class="eyebrow">02 · Free PBR, GLBs &amp; Offline SFX</p>
+        <h3>Textures, 3D inspection &amp; audio, $0.</h3>
+        <p>Pull CC0 Poly Haven PBR textures &amp; 3D models, synthesize 12 royalty-free <code>.wav</code> SFX offline in 5 ms, and parse any <code>.glb</code> in pure JS to read bounds, floating pivots &amp; exact animation clip names.</p>
       </div>
       <div class="pillar">
-        <p class="eyebrow">03 · AI That Playtests</p>
-        <h3>Close the feedback loop.</h3>
-        <p>Your coding agent boots muted headless Chrome, sends timed <code>WASD</code>/<code>Space</code> inputs, verifies <code>rawBlocCount === 0</code>, checks FPS and console errors, and inspects screenshots before claiming done.</p>
+        <p class="eyebrow">03 · Vision Playtester MCP</p>
+        <h3>Your AI sees and plays the game.</h3>
+        <p>Boots muted headless Chrome across desktop &amp; mobile, sends keyboard combos &amp; mouse drags, catches 404 assets, proves <code>framesChanged</code>, and returns inline MCP screenshots straight to your AI agent.</p>
       </div>
     </section>
 

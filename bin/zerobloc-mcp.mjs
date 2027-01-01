@@ -1,19 +1,6 @@
 #!/usr/bin/env node
 // ============================================================================
-// ZeroBloc MCP by NEANT TV — Dual CLI & Local Stdio MCP Server
-//   Usage:
-//     zerobloc init <name> [--template arena_action|cozy_sandbox|duel_combat] [--universe <id>]
-//     zerobloc dev [dir] [--port 4173]
-//     zerobloc validate <spec.json>
-//     zerobloc rules <input.neant> [output.js|ts]
-//     zerobloc universes
-//     zerobloc pbr search <query> [--type textures|hdris]
-//     zerobloc pbr fetch <id> [--project .] [--res 1k] [--dry-run]
-//     zerobloc audit [dir-or-localhost-url] [--screenshot out.png]
-//     zerobloc playtest [dir-or-localhost-url] [--screenshots out-dir]
-//     zerobloc forge <name> --role <role> --prompt "<desc>" [--dry-run]
-//     zerobloc polish <input.glb> [output.glb] [--self-test]
-//     zerobloc serve [--workspace <dir>]     (MCP stdio server)
+// ZeroBloc MCP by NEANT TV — Dual CLI & Local Stdio MCP Server (v1.1.0)
 // ============================================================================
 import fs from "node:fs";
 import path from "node:path";
@@ -26,9 +13,12 @@ import { scaffoldGameProject } from "../src/templates.mjs";
 import { fetchPolyHavenAsset, getUniversePbrPack, searchPolyHaven } from "../src/pbr-scans.mjs";
 import { forge3DAssetWithFal } from "../src/asset-forge.mjs";
 import { polishGlbWithBlender } from "../src/blender-polish.mjs";
+import { inspectGlbFile } from "../src/glb-inspector.mjs";
+import { generateSfxWavFile, SFX_PRESETS } from "../src/sfx-synth.mjs";
+import { inspectGameProject } from "../src/project-doctor.mjs";
 import { auditGame, runPlaytestSession, startStaticGameServer } from "../src/playtest-engine.mjs";
 import { createStdioMcpServer } from "../src/mcp-transport.mjs";
-import { createZeroBlocTools, MCP_INSTRUCTIONS } from "../src/mcp-tools.mjs";
+import { createZeroBlocTools, MCP_INSTRUCTIONS, MCP_PROMPTS, MCP_RESOURCES } from "../src/mcp-tools.mjs";
 import { resolveInWorkspace } from "../src/security.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -42,12 +32,8 @@ function parseFlags(argv) {
     if (tok.startsWith("--")) {
       const key = tok.slice(2);
       const next = argv[i + 1];
-      if (!next || next.startsWith("--")) {
-        flags[key] = true;
-      } else {
-        flags[key] = next;
-        i++;
-      }
+      if (!next || next.startsWith("--")) flags[key] = true;
+      else { flags[key] = next; i++; }
     } else {
       positional.push(tok);
     }
@@ -57,21 +43,24 @@ function parseFlags(argv) {
 
 function printHelp() {
   console.log(`ZeroBloc MCP v${PKG.version} by NEANT TV (https://neant.tv)
-Zero-dependency AI game dev starter kit, CC0 PBR fetcher, Zero-Bloc quality gate & headless playtester.
+Zero-dependency AI game dev studio kit, CC0 PBR/GLB fetcher, offline WAV SFX synth, binary GLB inspector, unit-checked .neant rules compiler & muted headless Chrome playtester.
 
 Commands:
-  zerobloc init <name> [--template arena_action|cozy_sandbox|duel_combat] [--universe <id>]
+  zerobloc init <name> [--template arena_action|cozy_sandbox|duel_combat|platformer_3d|topdown_roguelite] [--universe <id>]
   zerobloc dev [dir] [--port 4173]
+  zerobloc doctor [dir]                         Inspect ANY existing game project & flag bugs
+  zerobloc sfx <preset> [--name <slug>] [--project .] [--pitch 1.0]   Generate royalty-free .wav SFX
+  zerobloc inspect-glb <model.glb>              Instant pure-JS GLB bounds, pivot, tris & animations
   zerobloc validate <spec.json>
-  zerobloc rules <input.neant> [output.js|output.ts]
+  zerobloc rules <input.neant> [output.js|ts]
   zerobloc universes
-  zerobloc pbr search <query> [--type textures|hdris]
-  zerobloc pbr fetch <asset-id> [--project .] [--res 1k|2k] [--dry-run]
-  zerobloc audit [dir|http://localhost:PORT] [--screenshot frame.png]
-  zerobloc playtest [dir|http://localhost:PORT] [--screenshots ./shots]
+  zerobloc pbr search <query> [--type textures|hdris|models]
+  zerobloc pbr fetch <asset-id> [--type textures|hdris|models] [--project .] [--res 1k|2k] [--dry-run]
+  zerobloc audit [dir|http://localhost:PORT] [--viewport desktop|mobile] [--screenshot frame.png]
+  zerobloc playtest [dir|http://localhost:PORT] [--viewport desktop|mobile] [--screenshots ./shots]
   zerobloc forge <name> --role <weapon|hero|architecture|prop> --prompt "<desc>" [--dry-run]
   zerobloc polish <input.glb> [output.glb] [--self-test]
-  zerobloc serve [--workspace <dir>]    Start local MCP stdio server`);
+  zerobloc serve [--workspace <dir>]            Start local MCP stdio server`);
 }
 
 async function main() {
@@ -83,21 +72,17 @@ async function main() {
     blenderPath: typeof flags["blender-path"] === "string" ? flags["blender-path"] : ""
   });
 
-  if (cmd === "help" || flags.help || cmd === "-h") {
-    printHelp();
-    return;
-  }
-  if (cmd === "version" || flags.version) {
-    console.log(PKG.version);
-    return;
-  }
+  if (cmd === "help" || flags.help || cmd === "-h") { printHelp(); return; }
+  if (cmd === "version" || flags.version) { console.log(PKG.version); return; }
 
   if (cmd === "serve" || cmd === "mcp") {
     const server = createStdioMcpServer({
       name: "zerobloc-mcp",
       version: PKG.version,
       instructions: MCP_INSTRUCTIONS,
-      tools: createZeroBlocTools(config)
+      tools: createZeroBlocTools(config),
+      resources: MCP_RESOURCES,
+      prompts: MCP_PROMPTS
     });
     server.start();
     return;
@@ -105,25 +90,21 @@ async function main() {
 
   if (cmd === "universes") {
     console.log(JSON.stringify(listUniversePresets().map((u) => ({
-      id: u.id,
-      name: u.name,
-      tagline: u.tagline,
-      pbrPack: getUniversePbrPack(u.id)
+      id: u.id, name: u.name, tagline: u.tagline, pbrPack: getUniversePbrPack(u.id)
     })), null, 2));
     return;
   }
 
   if (cmd === "init") {
     const name = positional[1] || "my-zerobloc-game";
-    const res = scaffoldGameProject({
+    console.log(JSON.stringify(scaffoldGameProject({
       name,
       targetDir: typeof flags.dir === "string" ? flags.dir : "",
       template: typeof flags.template === "string" ? flags.template : "arena_action",
       universe: typeof flags.universe === "string" ? flags.universe : "",
       workspaceRoot: config.workspaceRoot,
       overwrite: Boolean(flags.overwrite)
-    });
-    console.log(JSON.stringify(res, null, 2));
+    }), null, 2));
     return;
   }
 
@@ -136,10 +117,43 @@ async function main() {
     return;
   }
 
+  if (cmd === "doctor") {
+    console.log(JSON.stringify(inspectGameProject(positional[1] || ".", config.workspaceRoot), null, 2));
+    return;
+  }
+
+  if (cmd === "sfx") {
+    const preset = positional[1] || "list";
+    if (preset === "list") {
+      console.log(JSON.stringify(SFX_PRESETS, null, 2));
+      return;
+    }
+    console.log(JSON.stringify(generateSfxWavFile({
+      preset,
+      name: typeof flags.name === "string" ? flags.name : "",
+      projectDir: typeof flags.project === "string" ? flags.project : ".",
+      outputPath: typeof flags.out === "string" ? flags.out : "",
+      pitchScale: flags.pitch ? Number(flags.pitch) : 1.0,
+      durationScale: flags.duration ? Number(flags.duration) : 1.0,
+      volume: flags.volume ? Number(flags.volume) : 0.85,
+      seed: flags.seed ? Number(flags.seed) : 1337,
+      workspaceRoot: config.workspaceRoot
+    }), null, 2));
+    return;
+  }
+
+  if (cmd === "inspect-glb") {
+    const file = positional[1];
+    if (!file) throw new Error("Usage: zerobloc inspect-glb <path/to/model.glb>");
+    const res = inspectGlbFile(file, config.workspaceRoot);
+    console.log(JSON.stringify(res, null, 2));
+    if (!res.ok) process.exitCode = 1;
+    return;
+  }
+
   if (cmd === "validate") {
     const specPath = resolveInWorkspace(positional[1] || "src/game/spec.json", config.workspaceRoot, { mustExist: true, allowRoot: false });
-    const spec = JSON.parse(fs.readFileSync(specPath, "utf8"));
-    const res = validateGameSpec(spec);
+    const res = validateGameSpec(JSON.parse(fs.readFileSync(specPath, "utf8")));
     console.log(JSON.stringify(res, null, 2));
     if (!res.ok) process.exitCode = 1;
     return;
@@ -164,35 +178,34 @@ async function main() {
     const sub = positional[1] || "search";
     if (sub === "fetch") {
       const id = positional[2];
-      if (!id) throw new Error("Usage: zerobloc pbr fetch <polyhaven-id> [--project .] [--res 1k]");
-      const res = await fetchPolyHavenAsset({
+      if (!id) throw new Error("Usage: zerobloc pbr fetch <polyhaven-id> [--type textures|hdris|models] [--project .] [--res 1k]");
+      console.log(JSON.stringify(await fetchPolyHavenAsset({
         id,
         type: typeof flags.type === "string" ? flags.type : "textures",
         resolution: typeof flags.res === "string" ? flags.res : "1k",
         projectDir: typeof flags.project === "string" ? flags.project : ".",
         workspaceRoot: config.workspaceRoot,
         dryRun: Boolean(flags["dry-run"])
-      });
-      console.log(JSON.stringify(res, null, 2));
+      }), null, 2));
       return;
     }
-    const query = positional.slice(2).join(" ");
-    const res = await searchPolyHaven({
-      query,
+    console.log(JSON.stringify(await searchPolyHaven({
+      query: positional.slice(2).join(" "),
       type: typeof flags.type === "string" ? flags.type : "textures",
       limit: Number(flags.limit) || 10
-    });
-    console.log(JSON.stringify(res, null, 2));
+    }), null, 2));
     return;
   }
 
   if (cmd === "audit") {
     const target = positional[1] || ".";
     const isUrl = /^https?:\/\//i.test(target);
-    const res = await auditGame({
+    const { _inlineImages, ...res } = await auditGame({
       projectDir: isUrl ? "" : target,
       url: isUrl ? target : "",
+      viewport: typeof flags.viewport === "string" ? flags.viewport : "desktop",
       screenshotPath: typeof flags.screenshot === "string" ? flags.screenshot : "",
+      returnImage: false,
       waitMs: Number(flags.wait) || 2000,
       workspaceRoot: config.workspaceRoot,
       chromePath: config.chromePath
@@ -205,10 +218,12 @@ async function main() {
   if (cmd === "playtest") {
     const target = positional[1] || ".";
     const isUrl = /^https?:\/\//i.test(target);
-    const res = await runPlaytestSession({
+    const { _inlineImages, ...res } = await runPlaytestSession({
       projectDir: isUrl ? "" : target,
       url: isUrl ? target : "",
+      viewport: typeof flags.viewport === "string" ? flags.viewport : "desktop",
       screenshotDir: typeof flags.screenshots === "string" ? flags.screenshots : "",
+      returnImages: false,
       workspaceRoot: config.workspaceRoot,
       chromePath: config.chromePath
     });
@@ -219,7 +234,7 @@ async function main() {
 
   if (cmd === "forge") {
     const name = positional[1] || "game_prop";
-    const res = await forge3DAssetWithFal({
+    console.log(JSON.stringify(await forge3DAssetWithFal({
       name,
       role: typeof flags.role === "string" ? flags.role : "prop",
       prompt: typeof flags.prompt === "string" ? flags.prompt : name,
@@ -228,8 +243,7 @@ async function main() {
       workspaceRoot: config.workspaceRoot,
       falKey: config.falKey,
       dryRun: Boolean(flags["dry-run"])
-    });
-    console.log(JSON.stringify(res, null, 2));
+    }), null, 2));
     return;
   }
 
@@ -258,4 +272,3 @@ main().catch((err) => {
   console.error(JSON.stringify({ ok: false, code: err?.code || "CLI_ERROR", error: err?.message || String(err) }, null, 2));
   process.exit(1);
 });
-
