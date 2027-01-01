@@ -7,6 +7,8 @@
     "url": "https://neant.tv"
   },
   "homepage": "https://geoffreyknobloch.github.io/zerobloc-mcp/",
+  "documentationUrl": "https://geoffreyknobloch.github.io/zerobloc-mcp/",
+  "icon": "./assets/logo.svg",
   "repository": "https://github.com/GeoffreyKnobloch/zerobloc-mcp",
   "license": "MIT",
   "keywords": [
