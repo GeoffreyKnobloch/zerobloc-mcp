@@ -1,0 +1,33 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "zerobloc",
+  "displayName": "ZeroBloc Game Studio",
+  "version": "1.2.0",
+  "description": "Build, verify, playtest, and export real 3D and 2D games with AI: 6 starters, level reachability prover, offline PBR/sprites/SFX/music, GLB inspector, and itch.io ZIP.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Build a playable offline 2D pixel platformer with ZeroBloc, prove the level is beatable, and export an itch.io ZIP",
+    "Scaffold a 3D platformer with coyote time, add seamless PBR textures and looping music, then visually playtest it",
+    "Audit my existing browser game for graybox cubes, 404 assets, and FPS drops across desktop and mobile viewports"
+  ],
+  "author": {
+    "name": "NEANT TV",
+    "email": "contact@neant.tv",
+    "url": "https://neant.tv"
+  },
+  "homepage": "https://neant.tv/tools/zerobloc-mcp",
+  "repository": "https://github.com/GeoffreyKnobloch/zerobloc-mcp",
+  "license": "MIT",
+  "keywords": [
+    "gamedev",
+    "threejs",
+    "2d-game",
+    "3d-game",
+    "playtest",
+    "pbr",
+    "sprites",
+    "sfx",
+    "music",
+    "itchio"
+  ]
+}

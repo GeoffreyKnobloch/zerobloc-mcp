@@ -189,7 +189,9 @@ function updateSetupSnippet() {
   const u = UNIVERSES[uni] || UNIVERSES.broadcast_arena;
   const tgz = "https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz";
 
-  if (activeTab === "claude") {
+  if (activeTab === "agy") {
+    setupSnippet.textContent = `agy plugin install https://github.com/GeoffreyKnobloch/zerobloc-mcp`;
+  } else if (activeTab === "claude") {
     setupSnippet.textContent = `claude mcp add zerobloc -- npx -y ${tgz} serve --workspace "$PWD"`;
   } else if (activeTab === "mcp") {
     setupSnippet.textContent = JSON.stringify({

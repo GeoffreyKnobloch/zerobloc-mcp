@@ -62,6 +62,12 @@ npx -y https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download
 
 Works natively with **Claude Code**, **Cursor**, **Antigravity**, **OpenAI Codex**, **Claude Desktop** (`.mcpb` 1-click bundle attached to every release!), and **Windsurf**.
 
+### Google Antigravity Plugin (1-Click CLI Install)
+
+```sh
+agy plugin install https://github.com/GeoffreyKnobloch/zerobloc-mcp
+```
+
 ### Claude Code (1-Line CLI)
 
 ```sh

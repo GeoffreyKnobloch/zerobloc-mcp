@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "zerobloc": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/bin/zerobloc-mcp.mjs",
+        "serve"
+      ]
+    }
+  }
+}
