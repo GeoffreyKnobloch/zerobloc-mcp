@@ -195,23 +195,24 @@ async function withHeadlessBrowser({ chromePath = "", width = 1280, height = 720
 
   const cdpPort = 19222 + Math.floor(Math.random() * 12000);
   const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), "zerobloc-chrome-"));
-  const proc = spawn(
-    chrome,
-    [
-      "--headless=new",
-      "--mute-audio",
-      "--no-first-run",
-      "--no-default-browser-check",
-      "--disable-background-networking",
-      "--enable-unsafe-webgpu",
-      "--ignore-gpu-blocklist",
-      `--window-size=${width},${height}`,
-      `--remote-debugging-port=${cdpPort}`,
-      `--user-data-dir=${profileDir}`,
-      "about:blank"
-    ],
-    { stdio: "ignore", windowsHide: true }
-  );
+  const chromeArgs = [
+    "--headless=new",
+    "--mute-audio",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-background-networking",
+    "--enable-unsafe-webgpu",
+    "--enable-unsafe-swiftshader",
+    "--ignore-gpu-blocklist",
+    ...(process.platform === "linux" && (process.env.CI || process.env.ZEROBLOC_SWIFTSHADER === "1")
+      ? ["--use-gl=angle", "--use-angle=swiftshader"]
+      : []),
+    `--window-size=${width},${height}`,
+    `--remote-debugging-port=${cdpPort}`,
+    `--user-data-dir=${profileDir}`,
+    "about:blank"
+  ];
+  const proc = spawn(chrome, chromeArgs, { stdio: "ignore", windowsHide: true });
 
   let cdp = null;
   try {
