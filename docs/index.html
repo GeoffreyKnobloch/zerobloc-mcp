@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ZeroBloc MCP by NEANT TV | Build real 3D games with AI without graybox slop</title>
-  <meta name="description" content="Zero-dependency CLI & MCP studio kit for learning developers and AI coding agents: playable 3D starters, free CC0 Poly Haven PBR textures, Zero-Bloc quality gate, unit-checked .neant rules compiler, Blender GLB polisher & muted headless Chrome playtester.">
+  <title>ZeroBloc MCP by NEANT TV | Make great 3D &amp; 2D games with AI — zero experience required</title>
+  <meta name="description" content="All-in-one zero-dependency AI game studio MCP &amp; CLI: 6 playable 3D &amp; offline 2D starters with mobile touch, level reachability prover, offline PBR/sprite PNG &amp; WAV SFX/music synthesizers, pure-JS GLB inspector, itch.io ZIP exporter &amp; inline vision headless Chrome playtesting.">
   <meta name="theme-color" content="#070709">
   <link rel="canonical" href="https://geoffreyknobloch.github.io/zerobloc-mcp/">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <meta property="og:url" content="https://geoffreyknobloch.github.io/zerobloc-mcp/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ZeroBloc MCP by NEANT TV — Stop shipping graybox AI games">
-  <meta property="og:description" content="Free MIT CLI + MCP toolkit for AI-assisted 3D game dev: calibrated Art Universes, CC0 PBR textures, unit-checked .neant rules, Blender lookdev polish & headless Chrome playtesting.">
+  <meta property="og:title" content="ZeroBloc MCP by NEANT TV — Make great 3D &amp; 2D games with AI">
+  <meta property="og:description" content="Free MIT CLI + MCP toolkit (18 tools, 0 deps): 6 playable 3D/2D starters, level reachability prover, offline PBR/sprites/SFX/music, pure-JS GLB audit, vision playtesting &amp; 1-click itch.io ZIP export.">
   <meta property="og:image" content="https://geoffreyknobloch.github.io/zerobloc-mcp/social.png">
-  <meta property="og:image:alt" content="ZeroBloc MCP by NEANT TV — AI 3D game starter kit and headless playtester.">
+  <meta property="og:image:alt" content="ZeroBloc MCP by NEANT TV — AI 3D &amp; 2D game studio MCP and headless playtester.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"ZeroBloc MCP","author":{"@type":"Organization","name":"NEANT TV","url":"https://neant.tv"},"codeRepository":"https://github.com/GeoffreyKnobloch/zerobloc-mcp","url":"https://geoffreyknobloch.github.io/zerobloc-mcp/","programmingLanguage":"JavaScript","license":"https://spdx.org/licenses/MIT.html","image":"https://geoffreyknobloch.github.io/zerobloc-mcp/social.png","description":"Zero-dependency AI 3D game starter kit, CC0 PBR fetcher, Zero-Bloc quality gate, unit-checked .neant rules compiler, Blender GLB polisher and headless Chrome playtester."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"ZeroBloc MCP","version":"1.2.0","author":{"@type":"Organization","name":"NEANT TV","url":"https://neant.tv"},"codeRepository":"https://github.com/GeoffreyKnobloch/zerobloc-mcp","url":"https://geoffreyknobloch.github.io/zerobloc-mcp/","programmingLanguage":"JavaScript","license":"https://spdx.org/licenses/MIT.html","image":"https://geoffreyknobloch.github.io/zerobloc-mcp/social.png","description":"All-in-one zero-dependency AI game studio MCP & CLI: 6 playable 3D and offline 2D starters, level reachability prover, offline PBR/sprite PNG & WAV SFX/music synthesizers, pure-JS GLB inspector, itch.io ZIP exporter and muted headless Chrome playtester with inline vision screenshots."}</script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -33,13 +33,13 @@
     <section class="intro">
       <div class="pitch">
         <p class="eyebrow">Open source &nbsp; / &nbsp; By <a href="https://neant.tv/?utm_source=zerobloc&amp;utm_medium=demo&amp;utm_campaign=developer_tools">NEANT TV</a></p>
-        <h1>Build real 3D games with AI — <em>zero graybox slop.</em></h1>
-        <p class="lead">Most AI-generated games stall at untextured cubes and broken math. ZeroBloc gives learning developers and their coding agents a clean 3D starter, free CC0 PBR textures, unit-checked rules, Blender GLB polish, and a muted headless Chrome playtester.</p>
+        <h1>Make real 3D &amp; 2D games with AI — <em>zero experience needed.</em></h1>
+        <p class="lead">Most AI games stall at gray cubes, impossible jumps, silent gameplay, and localhost folders nobody can play. ZeroBloc gives beginners and AI coding agents 6 playable starters (including 100% offline 2D), reachability-proven levels, offline PBR/sprites/SFX/music, inline vision playtesting, and 1-click itch.io ZIP export.</p>
         <div class="actions">
           <a class="primary" href="#setup">Start in 30 seconds <span aria-hidden="true">↓</span></a>
           <a class="link" href="https://neant.tv/?utm_source=zerobloc&amp;utm_medium=hero&amp;utm_campaign=developer_tools">Play NEANT TV WebGPU games <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="details">v1.1.0 &nbsp; / &nbsp; MIT license &nbsp; / &nbsp; 13 MCP tools · 3 Prompts · 0 dependencies &nbsp; / &nbsp; Node 22+</p>
+        <p class="details">v1.2.0 &nbsp; / &nbsp; MIT license &nbsp; / &nbsp; 18 MCP tools · 5 Prompts · 0 dependencies &nbsp; / &nbsp; Node 22+</p>
       </div>
 
       <div class="demo" id="demo">
@@ -49,8 +49,9 @@
             <div>
               <div class="label"><strong>01</strong> Starter template</div>
               <select id="sel-template" aria-label="Starter template">
-                <option value="arena_action">arena_action (Hover Arena)</option>
-                <option value="platformer_3d">platformer_3d (Coyote Platformer)</option>
+                <option value="arcade_2d">arcade_2d (Offline 2D Pixel)</option>
+                <option value="arena_action">arena_action (3D Hover Arena)</option>
+                <option value="platformer_3d">platformer_3d (3D Platformer)</option>
                 <option value="topdown_roguelite">topdown_roguelite (Vault Shooter)</option>
                 <option value="duel_combat">duel_combat (3D Martial Duel)</option>
                 <option value="cozy_sandbox">cozy_sandbox (Oak Workshop)</option>
@@ -98,30 +99,31 @@
 
     <section class="pillars">
       <div class="pillar">
-        <p class="eyebrow">01 · Any Engine + 5 Starters</p>
-        <h3>Works on your existing game too.</h3>
-        <p>Start fresh with 5 readable 3D genres (including coyote-time platformer &amp; top-down roguelite) OR point <code>zerobloc doctor</code> and our playtester at any Three.js, Babylon, Phaser, Godot HTML5, or Unity WebGL build.</p>
+        <p class="eyebrow">01 · 3D &amp; Offline 2D + Levels</p>
+        <h3>Never ship gray cubes or impossible jumps.</h3>
+        <p>Start with 5 3D starters or 100% offline animated <code>arcade_2d</code> (all with Pause, Restart, Best Score &amp; mobile touch controls) and prove every platform or dungeon room is reachable via <code>zerobloc_design_level</code>.</p>
       </div>
       <div class="pillar">
-        <p class="eyebrow">02 · Free PBR, GLBs &amp; Offline SFX</p>
-        <h3>Textures, 3D inspection &amp; audio, $0.</h3>
-        <p>Pull CC0 Poly Haven PBR textures &amp; 3D models, synthesize 12 royalty-free <code>.wav</code> SFX offline in 5 ms, and parse any <code>.glb</code> in pure JS to read bounds, floating pivots &amp; exact animation clip names.</p>
+        <p class="eyebrow">02 · Offline PBR, Sprites, SFX &amp; Music</p>
+        <h3>Visuals &amp; audio in milliseconds, $0.</h3>
+        <p>Synthesize seamless tileable PBR maps, 4-frame animated pixel-art sprite sheets, 12 WAV SFX, and 6 looping WAV BGM tracks offline — plus pull free CC0 Poly Haven scans/3D models and inspect any <code>.glb</code> in pure JS.</p>
       </div>
       <div class="pillar">
-        <p class="eyebrow">03 · Vision Playtester MCP</p>
-        <h3>Your AI sees and plays the game.</h3>
-        <p>Boots muted headless Chrome across desktop &amp; mobile, sends keyboard combos &amp; mouse drags, catches 404 assets, proves <code>framesChanged</code>, and returns inline MCP screenshots straight to your AI agent.</p>
+        <p class="eyebrow">03 · Vision Playtester + itch.io Export</p>
+        <h3>Your AI plays, fixes &amp; packages to share.</h3>
+        <p>Boots muted headless Chrome across desktop &amp; mobile, catches 404s with <code>autoFixHints</code>, returns inline screenshots, and builds a 1-click drag-and-drop <code>itch.io</code> / web ZIP with <code>zerobloc_export_game</code>.</p>
       </div>
     </section>
 
     <section class="guide" id="setup">
       <p class="eyebrow">Quick start &amp; MCP setup</p>
       <h2>Plug into your terminal or AI agent.</h2>
-      <p>Run straight from the GitHub release tarball with Node.js 22+ — zero build step and zero npm install friction.</p>
+      <p>Zero dependencies, Node.js 22+, MIT licensed. Claude Desktop users can also install the 1-click <a href="https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.mcpb"><code>zerobloc-mcp.mcpb</code></a> bundle.</p>
 
       <div class="tabs" role="tablist" aria-label="Setup method">
         <button class="tab active" data-tab="cli" type="button">CLI Quickstart</button>
-        <button class="tab" data-tab="mcp" type="button">Antigravity / Cursor / Claude</button>
+        <button class="tab" data-tab="claude" type="button">Claude Code</button>
+        <button class="tab" data-tab="mcp" type="button">Cursor / Antigravity</button>
         <button class="tab" data-tab="codex" type="button">Codex TOML</button>
         <button class="tab" data-tab="skill" type="button">Agent Skill</button>
       </div>
@@ -132,16 +134,16 @@
     </section>
 
     <details>
-      <summary>Do I need a paid API key to use ZeroBloc?</summary>
-      <p>No. Scaffolding games, downloading CC0 Poly Haven PBR textures &amp; HDRIs, compiling <code>.neant</code> rules, running headless Chrome playtests, and polishing local <code>.glb</code> models in Blender are 100% free forever. <code>FAL_KEY</code> is strictly optional BYOK only if you want direct cloud AI 3D mesh generation.</p>
+      <summary>Can I make a real game with zero coding experience?</summary>
+      <p>Yes. Connect ZeroBloc MCP to Claude, Cursor, Antigravity, or Codex and pick one of the 5 built-in prompts (like <code>build_2d_game_zero_experience</code> or <code>build_my_first_3d_game</code>). Your AI scaffolds a working game with mobile touch controls, proves levels are beatable, generates PBR/sprites/SFX/music offline, visually playtests it, and packs an <code>itch.io</code> ZIP you can share with friends.</p>
     </details>
     <details>
-      <summary>How does the Zero-Bloc Quality Gate stop AI cube slop?</summary>
-      <p>Every generated game exposes <code>window.__ZEROBLOC_AUDIT__()</code>. When your AI calls <code>zerobloc_audit_game</code>, ZeroBloc launches muted headless Chrome and flags any raw untextured primitive (<code>BoxGeometry</code>, <code>SphereGeometry</code>, etc.), flat unlit <code>MeshBasicMaterial</code> world meshes, missing shadows, or console errors with a score from 0 to 100.</p>
+      <summary>Do I need a paid API key to use ZeroBloc?</summary>
+      <p>No. All 6 starters, offline PBR/sprite/SFX/music synthesizers, level reachability prover, CC0 Poly Haven fetching, pure-JS GLB inspection, headless Chrome vision playtesting, itch.io ZIP export, and headless Blender polishing are 100% free forever. <code>FAL_KEY</code> is strictly optional BYOK only for cloud AI 3D mesh forging.</p>
     </details>
     <details>
       <summary>Is it safe to run as a local MCP server?</summary>
-      <p>Yes. All file writes are confined inside your configured <code>--workspace</code> via canonical <code>realpathSync</code> checks, playtest targets are restricted strictly to <code>localhost</code> / <code>127.0.0.1</code>, and headless Chrome always runs muted in an isolated temporary profile that is closed and deleted on exit.</p>
+      <p>Yes. All file writes are confined inside your configured <code>--workspace</code> via canonical <code>realpathSync</code> checks, playtest targets are restricted strictly to <code>localhost</code> / <code>127.0.0.1</code>, and headless Chrome always runs muted in an isolated temporary profile closed cleanly on exit.</p>
     </details>
   </main>
 

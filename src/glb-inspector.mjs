@@ -163,3 +163,4 @@ export function inspectGlbFile(filePath, workspaceRoot = process.cwd()) {
   const res = inspectGlbBuffer(buf, path.basename(safePath));
   return { ...res, filePath: safePath };
 }
+

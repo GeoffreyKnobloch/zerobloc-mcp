@@ -1,5 +1,5 @@
 // ============================================================================
-// ZeroBloc MCP by NEANT TV — 13 Focused Tools, 3 Prompts & 2 Resources
+// ZeroBloc MCP by NEANT TV — 18 Focused Tools, 5 Prompts & 3 Resources (v1.2)
 // ============================================================================
 import fs from "node:fs";
 import { listUniversePresets, VALID_UNIVERSE_IDS } from "./universes.mjs";
@@ -10,15 +10,20 @@ import { fetchPolyHavenAsset, getUniversePbrPack, searchPolyHaven } from "./pbr-
 import { forge3DAssetWithFal, ROLE_TO_ENGINE } from "./asset-forge.mjs";
 import { polishGlbWithBlender } from "./blender-polish.mjs";
 import { inspectGlbFile } from "./glb-inspector.mjs";
-import { generateSfxWavFile, SFX_PRESETS, VALID_SFX_PRESETS } from "./sfx-synth.mjs";
+import { generateSfxWavFile, VALID_SFX_PRESETS } from "./sfx-synth.mjs";
+import { generateMusicWavFile, VALID_MUSIC_PRESETS } from "./music-synth.mjs";
+import { generatePbrTexturePack, VALID_TEXTURE_PRESETS } from "./texture-synth.mjs";
+import { generateSpriteSheetFiles, VALID_SPRITE_PRESETS } from "./sprite-synth.mjs";
+import { designAndVerifyLevel, VALID_LEVEL_GENRES } from "./level-designer.mjs";
+import { exportPlayableGameZip } from "./game-exporter.mjs";
 import { inspectGameProject } from "./project-doctor.mjs";
 import { auditGame, runPlaytestSession, VIEWPORT_PRESETS } from "./playtest-engine.mjs";
 import { resolveInWorkspace } from "./security.mjs";
 
 export const MCP_INSTRUCTIONS = [
-  "ZeroBloc MCP by NEANT TV helps learning developers and AI coding agents build real 3D/2D browser games without graybox cube slop.",
-  "Works both for new ZeroBloc starters (5 playable genres) AND any existing Three.js, Babylon, Phaser, PixiJS, Godot HTML5, or Unity WebGL project.",
-  "Core loop: zerobloc_init_game or zerobloc_inspect_project -> zerobloc_pbr_search/fetch (free CC0 PBR, HDRIs & 3D GLBs) + zerobloc_generate_sfx (offline WAV SFX) + zerobloc_inspect_glb -> zerobloc_compile_rules -> zerobloc_audit_game & zerobloc_playtest_session (returns inline vision screenshots + 404/FPS diagnostics!)."
+  "ZeroBloc MCP by NEANT TV is the all-in-one zero-dependency studio toolkit that helps beginners with zero experience and AI coding agents build, hear, verify, playtest, and share real 3D & 2D games without graybox cube slop.",
+  "Works with 6 built-in playable starters (5 3D + 1 100% offline animated 2D starter, all with mobile touch controls & Pause/Restart/Best Score) AND any existing Three.js, Babylon, Phaser, PixiJS, Godot HTML5, or Unity WebGL project.",
+  "Full zero-to-shipped loop: zerobloc_init_game or zerobloc_inspect_project -> zerobloc_design_level (proves reachability!) -> zerobloc_generate_textures / zerobloc_generate_sprites / zerobloc_pbr_fetch + zerobloc_generate_sfx + zerobloc_generate_music + zerobloc_inspect_glb -> zerobloc_compile_rules -> zerobloc_audit_game & zerobloc_playtest_session (inline vision screenshots + autoFixHints!) -> zerobloc_export_game (1-click itch.io shareable ZIP)."
 ].join(" ");
 
 export const MCP_RESOURCES = Object.freeze([
@@ -56,13 +61,33 @@ Invariants: \`positive_speeds\`, \`fixed_step_safe\`, \`actions_have_recovery\`,
 - Brushed steel / titanium: \`roughness 0.28 - 0.42\`, \`metalness 0.75 - 0.92\`
 - Polished gold / chrome trim: \`roughness 0.16 - 0.28\`, \`metalness 0.88 - 0.96\`
 `
+  },
+  {
+    uri: "zerobloc://cheatsheet/2d-and-level-design",
+    name: "2D Sprite, Level Reachability & itch.io Shipping Guide",
+    description: "Best practices for ASCII level verification, pixel-art sprite sheets, looping BGM, mobile touch controls, and itch.io HTML5 ZIP uploads.",
+    mimeType: "text/markdown",
+    text: `# 2D Sprites, Level Reachability & Sharing Guide
+
+## Never Guess 2D/3D Coordinates by Hand
+- Call \`zerobloc_design_level\` with \`genre\` (\`platformer\`, \`arena\`, \`dungeon\`, \`topdown_rooms\`, \`racetrack\`) or your own ASCII grid (\`#\`, \`.\`, \`P\`, \`G\`, \`C\`, \`E\`, \`H\`).
+- ZeroBloc mathematically proves via BFS + Newtonian jump-arc kinematics that \`G\` and every \`C\` are reachable from \`P\`.
+
+## Crisp 2D Pixel Art & Seamless Audio
+- Always disable smoothing on pixel-art canvases: \`ctx.imageSmoothingEnabled = false;\`.
+- Generate sprites via \`zerobloc_generate_sprites\`, seamless PBR textures via \`zerobloc_generate_textures\`, SFX via \`zerobloc_generate_sfx\`, and looping BGM via \`zerobloc_generate_music\`.
+
+## 1-Click Sharing (itch.io / Cloudflare Pages / Netlify Drop)
+- Always use relative paths (\`./assets/...\`, never \`/assets/...\`) so itch.io iframes load every asset.
+- Run \`zerobloc_export_game\` to verify zero missing references and generate \`exports/<slug>-itch.zip\`.
+`
   }
 ]);
 
 export const MCP_PROMPTS = Object.freeze([
   {
     name: "build_my_first_3d_game",
-    description: "Guided step-by-step workflow to scaffold, texture with free CC0 PBR, add sound effects, and visually playtest a polished first 3D game.",
+    description: "Guided zero-experience workflow to design, build, texture, score with SFX+music, playtest, and export a polished first 3D game.",
     arguments: [
       { name: "idea", description: "Short description of the game you want to make", required: true },
       { name: "template", description: "Preferred starter: arena_action, cozy_sandbox, duel_combat, platformer_3d, or topdown_roguelite", required: false }
@@ -73,14 +98,31 @@ export const MCP_PROMPTS = Object.freeze([
         role: "user",
         content: {
           type: "text",
-          text: `Let's build a playable, zero-graybox 3D game based on this idea: "${args.idea || "a fast sci-fi hover arena"}".\n1. Call zerobloc_list_universes and pick the best Art Universe + template (${args.template || "auto-select from the 5 starters"}).\n2. Call zerobloc_init_game to create the clean modular project.\n3. Fetch 1-2 free CC0 Poly Haven PBR textures (zerobloc_pbr_fetch) and synthesize 3 matching .wav SFX (zerobloc_generate_sfx).\n4. Customize src/game/rules.neant (compile via zerobloc_compile_rules) and src/game/main.js.\n5. Run zerobloc_audit_game and zerobloc_playtest_session, inspect the returned screenshots, fix any errors or visual defects, and explain the code clearly so I learn real game development.`
+          text: `Let's build a playable, zero-graybox 3D game based on this idea: "${args.idea || "a fast sci-fi hover arena"}".\n1. Call zerobloc_list_universes and scaffold with zerobloc_init_game (${args.template || "auto-select best 3D starter"}).\n2. Design & verify a playable layout with zerobloc_design_level.\n3. Add real PBR surfaces via zerobloc_generate_textures or zerobloc_pbr_fetch, plus SFX (zerobloc_generate_sfx) and looping BGM (zerobloc_generate_music).\n4. Tune src/game/rules.neant via zerobloc_compile_rules.\n5. Run zerobloc_audit_game (desktop & mobile) and zerobloc_playtest_session, inspect the returned vision screenshots, fix any issues, and package a shareable ZIP with zerobloc_export_game.`
+        }
+      }]
+    })
+  },
+  {
+    name: "build_2d_game_zero_experience",
+    description: "Guided workflow to build a 100% offline animated 2D game with pixel-art sprite sheets, reachability-proven levels, SFX, music & itch.io ZIP.",
+    arguments: [
+      { name: "idea", description: "Short description of the 2D game you want to build", required: true }
+    ],
+    render: async (args) => ({
+      description: "Build an offline animated 2D game from scratch with ZeroBloc MCP",
+      messages: [{
+        role: "user",
+        content: {
+          type: "text",
+          text: `Let's build a super fun, animated 2D game for: "${args.idea || "a neon knight platformer"}".\n1. Call zerobloc_init_game with template='arcade_2d'.\n2. Generate custom animated sprites with zerobloc_generate_sprites, verify extra levels with zerobloc_design_level, and add SFX (zerobloc_generate_sfx) + looping music (zerobloc_generate_music).\n3. Run zerobloc_audit_game (desktop + mobile) and zerobloc_playtest_session, inspect the inline screenshots, and run zerobloc_export_game so I get a ready-to-share itch.io ZIP!`
         }
       }]
     })
   },
   {
     name: "upgrade_graybox_game",
-    description: "Audit an existing 3D/2D browser game, replace untextured cube slop with real CC0 PBR textures & SFX, and verify in headless Chrome.",
+    description: "Audit an existing 3D/2D browser game, replace untextured cube slop with real PBR/sprites/SFX/music, and verify in headless Chrome.",
     arguments: [
       { name: "projectDir", description: "Relative path to the existing game folder", required: false }
     ],
@@ -90,7 +132,7 @@ export const MCP_PROMPTS = Object.freeze([
         role: "user",
         content: {
           type: "text",
-          text: `Inspect and upgrade the game in "${args.projectDir || "."}":\n1. Run zerobloc_inspect_project and zerobloc_audit_game to capture current visual state, 404 errors, FPS, and graybox issues.\n2. Replace untextured primitives/MeshBasicMaterial with real CC0 Poly Haven PBR textures (zerobloc_pbr_search + zerobloc_pbr_fetch) and calibrated 3-point lighting.\n3. Add missing audio feedback with zerobloc_generate_sfx.\n4. Re-run zerobloc_audit_game and zerobloc_playtest_session to visually confirm the upgrade.`
+          text: `Inspect and upgrade the game in "${args.projectDir || "."}":\n1. Run zerobloc_inspect_project and zerobloc_audit_game to capture current visual state, 404s, autoFixHints, FPS, and graybox issues.\n2. Replace untextured primitives/MeshBasicMaterial with seamless PBR maps (zerobloc_generate_textures or zerobloc_pbr_fetch) and calibrated 3-point lighting.\n3. Add missing SFX (zerobloc_generate_sfx) and looping BGM (zerobloc_generate_music).\n4. Re-run zerobloc_audit_game and zerobloc_playtest_session to visually confirm the upgrade.`
         }
       }]
     })
@@ -107,7 +149,24 @@ export const MCP_PROMPTS = Object.freeze([
         role: "user",
         content: {
           type: "text",
-          text: `Run a thorough QA playtest loop on "${args.target || "."}":\n1. Run zerobloc_audit_game on both desktop and mobile viewports to catch console errors, 404 assets, layout overflow, or blank frames.\n2. Run zerobloc_playtest_session with realistic gameplay inputs (WASD, combos, mouse click/drag, screenshots) and verify framesChanged === true.\n3. Inspect the inline screenshots, fix every visual or gameplay issue found, and re-verify until 100% green.`
+          text: `Run a thorough QA playtest loop on "${args.target || "."}":\n1. Run zerobloc_audit_game on both desktop and mobile viewports to catch console errors, 404 assets (with autoFixHints), layout overflow, or blank frames.\n2. Run zerobloc_playtest_session with realistic gameplay inputs (WASD, combos, mouse click/drag, screenshots) and verify framesChanged === true.\n3. Inspect the inline screenshots, fix every visual or gameplay issue found, and re-verify until 100% green.`
+        }
+      }]
+    })
+  },
+  {
+    name: "export_and_share_my_game",
+    description: "Run final desktop + mobile QA check and package a 404-proof drag-and-drop itch.io / Cloudflare Pages / Netlify ZIP bundle.",
+    arguments: [
+      { name: "projectDir", description: "Relative path to the game folder to export", required: false }
+    ],
+    render: async (args) => ({
+      description: "Verify and export a finished game for sharing with friends",
+      messages: [{
+        role: "user",
+        content: {
+          type: "text",
+          text: `Prepare "${args.projectDir || "."}" for sharing with friends and itch.io:\n1. Run zerobloc_audit_game on desktop and mobile viewports to verify zero console errors, zero 404s, and zero horizontal overflow.\n2. Run zerobloc_export_game to check relative paths and generate exports/<slug>-itch.zip.\n3. Give me the exact ZIP path and simple 3-step upload instructions for itch.io / Cloudflare Pages.`
         }
       }]
     })
@@ -136,7 +195,7 @@ export function createZeroBlocTools(config) {
 
     {
       name: "zerobloc_init_game",
-      description: "Scaffold a complete, playable Zero-Bloc 3D game inside the workspace (arena_action, cozy_sandbox, duel_combat, platformer_3d, or topdown_roguelite) with sculpted PBR meshes, Feel primitives, F2 Studio Tweak Drawer, rules.neant, quality gate, and AGENTS.md.",
+      description: "Scaffold a complete, playable Zero-Bloc 3D or offline 2D game inside the workspace (arena_action, cozy_sandbox, duel_combat, platformer_3d, topdown_roguelite, or offline arcade_2d) with mobile touch controls, Pause/Restart/Best Score, Feel primitives, F2 Tweak Drawer, rules.neant, and AGENTS.md.",
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       inputSchema: {
         type: "object",
@@ -144,7 +203,7 @@ export function createZeroBlocTools(config) {
         properties: {
           name: { type: "string", description: "Game project name or slug (e.g. 'skyline-trial')." },
           targetDir: { type: "string", description: "Optional relative folder inside workspace (defaults to slug)." },
-          template: { type: "string", enum: [...VALID_TEMPLATES], description: "Starter genre template." },
+          template: { type: "string", enum: [...VALID_TEMPLATES], description: "Starter genre template (5 3D + offline arcade_2d)." },
           universe: { type: "string", enum: [...VALID_UNIVERSE_IDS], description: "Calibrated Art Universe lighting preset." },
           overwrite: { type: "boolean", description: "Allow overwriting an existing non-empty folder (default false)." }
         }
@@ -170,6 +229,164 @@ export function createZeroBlocTools(config) {
         }
       },
       handler: async (args) => inspectGameProject(args.projectDir || ".", config.workspaceRoot)
+    },
+
+    {
+      name: "zerobloc_design_level",
+      description: "Generate or verify a 2D/3D game level from an ASCII grid or procedural genre seed (platformer, arena, dungeon, topdown_rooms, racetrack). Mathematically proves via BFS & jump-arc kinematics that goals ('G') and collectibles ('C') are reachable from player spawn ('P') and writes level.json.",
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      inputSchema: {
+        type: "object",
+        properties: {
+          name: { type: "string", description: "Level filename slug (default 'level_01')." },
+          genre: { type: "string", enum: [...VALID_LEVEL_GENRES], description: "Level layout genre (default 'platformer')." },
+          asciiMap: { type: "string", description: "Optional custom multiline ASCII map (# wall, . empty, P spawn, G goal, C coin, E enemy, H hazard)." },
+          width: { type: "integer", description: "Grid width for procedural generation (9..36, default 18)." },
+          height: { type: "integer", description: "Grid height for procedural generation (7..24, default 11)." },
+          difficulty: { type: "string", enum: ["easy", "medium", "hard"], description: "Procedural difficulty (default 'medium')." },
+          tileSizeMeters: { type: "number", description: "Metric tile size in meters (default 2.0)." },
+          moveSpeed: { type: "number", description: "Player run speed in m/s for reachability proof (default 8.6)." },
+          jumpVelocity: { type: "number", description: "Player jump velocity in m/s for reachability proof (default 12.2)." },
+          gravity: { type: "number", description: "Gravity in m/s2 (default 28.0)." },
+          doubleJump: { type: "boolean", description: "Whether player has double jump (default true)." },
+          seed: { type: "integer", description: "Deterministic procedural seed (default 101)." },
+          projectDir: { type: "string", description: "Optional game folder to save assets/levels/<name>.json." }
+        }
+      },
+      handler: async (args) => designAndVerifyLevel({
+        name: args.name || "level_01",
+        genre: args.genre || "platformer",
+        asciiMap: args.asciiMap || "",
+        width: args.width || 18,
+        height: args.height || 11,
+        difficulty: args.difficulty || "medium",
+        tileSizeMeters: args.tileSizeMeters ?? 2.0,
+        moveSpeed: args.moveSpeed ?? 8.6,
+        jumpVelocity: args.jumpVelocity ?? 12.2,
+        gravity: args.gravity ?? 28.0,
+        doubleJump: args.doubleJump !== false,
+        seed: args.seed ?? 101,
+        projectDir: args.projectDir || "",
+        workspaceRoot: config.workspaceRoot
+      })
+    },
+
+    {
+      name: "zerobloc_generate_textures",
+      description: `Synthesize 100% seamless tileable Albedo + Tangent-Space Normal + Roughness PBR PNG maps completely offline (${VALID_TEXTURE_PRESETS.join(", ")}) straight into assets/pbr/<name>/.`,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      inputSchema: {
+        type: "object",
+        required: ["preset"],
+        properties: {
+          preset: { type: "string", enum: [...VALID_TEXTURE_PRESETS], description: "Seamless PBR material preset." },
+          name: { type: "string", description: "Optional texture pack slug (defaults to preset)." },
+          projectDir: { type: "string", description: "Target game folder inside workspace (default '.')." },
+          size: { type: "integer", enum: [128, 256, 512], description: "Pixel size per map (default 256)." },
+          tintHex: { type: "string", description: "Optional hex color tint (e.g. '#3b82f6')." },
+          wear: { type: "number", description: "Surface weathering amount 0..1 (default 0.35)." },
+          seed: { type: "integer", description: "Deterministic procedural seed." }
+        }
+      },
+      handler: async (args) => generatePbrTexturePack({
+        preset: args.preset,
+        name: args.name || "",
+        projectDir: args.projectDir || ".",
+        size: args.size || 256,
+        tintHex: args.tintHex || "",
+        wear: args.wear ?? 0.35,
+        seed: args.seed ?? 42,
+        workspaceRoot: config.workspaceRoot
+      })
+    },
+
+    {
+      name: "zerobloc_generate_sprites",
+      description: `Synthesize crisp, shaded, outlined 4-frame animated 2D pixel-art sprite sheets (.png) + engine-ready JSON atlases completely offline (${VALID_SPRITE_PRESETS.join(", ")}) straight into assets/sprites/.`,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      inputSchema: {
+        type: "object",
+        required: ["preset"],
+        properties: {
+          preset: { type: "string", enum: [...VALID_SPRITE_PRESETS], description: "Animated 2D sprite archetype." },
+          name: { type: "string", description: "Optional sprite slug (defaults to preset)." },
+          projectDir: { type: "string", description: "Target game folder inside workspace (default '.')." },
+          primaryHex: { type: "string", description: "Optional custom primary hex color (e.g. '#38bdf8')." },
+          accentHex: { type: "string", description: "Optional custom accent/visor/glow hex color (e.g. '#f59e0b')." },
+          scale: { type: "integer", description: "Nearest-neighbor pixel scale 1..8 (default 4 -> 64x64 per frame)." }
+        }
+      },
+      handler: async (args) => generateSpriteSheetFiles({
+        preset: args.preset,
+        name: args.name || "",
+        projectDir: args.projectDir || ".",
+        primaryHex: args.primaryHex || "",
+        accentHex: args.accentHex || "",
+        scale: args.scale ?? 4,
+        workspaceRoot: config.workspaceRoot
+      })
+    },
+
+    {
+      name: "zerobloc_generate_sfx",
+      description: `Synthesize crisp, royalty-free 44.1 kHz .wav game sound effects completely offline (12 presets: ${VALID_SFX_PRESETS.join(", ")}) straight into assets/sfx/<name>.wav.`,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      inputSchema: {
+        type: "object",
+        required: ["preset"],
+        properties: {
+          preset: { type: "string", enum: [...VALID_SFX_PRESETS], description: "Sound effect preset." },
+          name: { type: "string", description: "Optional output filename slug (defaults to preset name)." },
+          projectDir: { type: "string", description: "Target game folder inside workspace (default '.')." },
+          outputPath: { type: "string", description: "Optional explicit .wav output path inside workspace." },
+          pitchScale: { type: "number", description: "Pitch multiplier 0.35..2.5 (default 1.0)." },
+          durationScale: { type: "number", description: "Duration multiplier 0.4..2.5 (default 1.0)." },
+          volume: { type: "number", description: "Gain 0.1..1.0 (default 0.85)." },
+          seed: { type: "integer", description: "Deterministic noise seed for repeatable variations." }
+        }
+      },
+      handler: async (args) => generateSfxWavFile({
+        preset: args.preset,
+        name: args.name || "",
+        projectDir: args.projectDir || ".",
+        outputPath: args.outputPath || "",
+        pitchScale: args.pitchScale ?? 1.0,
+        durationScale: args.durationScale ?? 1.0,
+        volume: args.volume ?? 0.85,
+        seed: args.seed ?? 1337,
+        workspaceRoot: config.workspaceRoot
+      })
+    },
+
+    {
+      name: "zerobloc_generate_music",
+      description: `Synthesize click-free, bar-aligned seamless looping 44.1 kHz .wav background music tracks completely offline (6 moods: ${VALID_MUSIC_PRESETS.join(", ")}) straight into assets/music/<name>.wav.`,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      inputSchema: {
+        type: "object",
+        required: ["preset"],
+        properties: {
+          preset: { type: "string", enum: [...VALID_MUSIC_PRESETS], description: "Background music mood preset." },
+          name: { type: "string", description: "Optional output filename slug." },
+          projectDir: { type: "string", description: "Target game folder inside workspace (default '.')." },
+          outputPath: { type: "string", description: "Optional explicit .wav output path inside workspace." },
+          bpm: { type: "integer", description: "Optional tempo override 60..180 BPM." },
+          bars: { type: "integer", enum: [4, 8, 16], description: "Loop length in musical bars (default 4)." },
+          intensity: { type: "number", description: "Drum/energy intensity 0.25..1.0 (default 0.8)." },
+          seed: { type: "integer", description: "Deterministic groove seed." }
+        }
+      },
+      handler: async (args) => generateMusicWavFile({
+        preset: args.preset,
+        name: args.name || "",
+        projectDir: args.projectDir || ".",
+        outputPath: args.outputPath || "",
+        bpm: args.bpm || 0,
+        bars: args.bars || 4,
+        intensity: args.intensity ?? 0.8,
+        seed: args.seed ?? 2026,
+        workspaceRoot: config.workspaceRoot
+      })
     },
 
     {
@@ -272,37 +489,6 @@ export function createZeroBlocTools(config) {
     },
 
     {
-      name: "zerobloc_generate_sfx",
-      description: `Synthesize crisp, royalty-free 44.1 kHz .wav game sound effects completely offline (12 presets: ${VALID_SFX_PRESETS.join(", ")}) straight into assets/sfx/<name>.wav.`,
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-      inputSchema: {
-        type: "object",
-        required: ["preset"],
-        properties: {
-          preset: { type: "string", enum: [...VALID_SFX_PRESETS], description: "Sound effect preset." },
-          name: { type: "string", description: "Optional output filename slug (defaults to preset name)." },
-          projectDir: { type: "string", description: "Target game folder inside workspace (default '.')." },
-          outputPath: { type: "string", description: "Optional explicit .wav output path inside workspace." },
-          pitchScale: { type: "number", description: "Pitch multiplier 0.35..2.5 (default 1.0)." },
-          durationScale: { type: "number", description: "Duration multiplier 0.4..2.5 (default 1.0)." },
-          volume: { type: "number", description: "Gain 0.1..1.0 (default 0.85)." },
-          seed: { type: "integer", description: "Deterministic noise seed for repeatable variations." }
-        }
-      },
-      handler: async (args) => generateSfxWavFile({
-        preset: args.preset,
-        name: args.name || "",
-        projectDir: args.projectDir || ".",
-        outputPath: args.outputPath || "",
-        pitchScale: args.pitchScale ?? 1.0,
-        durationScale: args.durationScale ?? 1.0,
-        volume: args.volume ?? 0.85,
-        seed: args.seed ?? 1337,
-        workspaceRoot: config.workspaceRoot
-      })
-    },
-
-    {
       name: "zerobloc_inspect_glb",
       description: "Inspect any local .glb 3D model in < 3 ms with zero Blender required: returns exact metric bounding box, floating pivot minY warning, triangle/mesh counts, exact animation clip names (for AnimationMixer), and glossy plastic material checks.",
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
@@ -318,7 +504,7 @@ export function createZeroBlocTools(config) {
 
     {
       name: "zerobloc_audit_game",
-      description: "Boot ANY local browser game (Three.js, Babylon, Phaser, Godot HTML5, Unity WebGL, or ZeroBloc starter) in muted headless Chrome across desktop or mobile viewports, capture console/page errors AND 404/failed asset requests, check Zero-Bloc scene quality, sample FPS/overflow, and return an inline screenshot image.",
+      description: "Boot ANY local browser game (Three.js, Babylon, Phaser, Godot HTML5, Unity WebGL, or ZeroBloc 3D/2D starter) in muted headless Chrome across desktop or mobile viewports, capture console/page errors AND 404/failed asset requests with exact autoFixHints, check Zero-Bloc scene quality, sample FPS/overflow, and return an inline screenshot image.",
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       inputSchema: {
         type: "object",
@@ -345,7 +531,7 @@ export function createZeroBlocTools(config) {
 
     {
       name: "zerobloc_playtest_session",
-      description: "Play ANY local browser game in muted headless Chrome with scripted actions (hold, tap, combo, mouseMove, mouseClick, mouseDrag, wheel, eval, wait, screenshot), detecting frame changes, 404 asset failures, FPS/p95 pacing, state deltas, and returning inline vision keyframes.",
+      description: "Play ANY local browser game in muted headless Chrome with scripted actions (hold, tap, combo, mouseMove, mouseClick, mouseDrag, wheel, eval, wait, screenshot), detecting frame changes, 404 asset failures with autoFixHints, FPS/p95 pacing, state deltas, and returning inline vision keyframes.",
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       inputSchema: {
         type: "object",
@@ -371,6 +557,24 @@ export function createZeroBlocTools(config) {
         actions: Array.isArray(args.actions) ? args.actions : [],
         workspaceRoot: config.workspaceRoot,
         chromePath: config.chromePath
+      })
+    },
+
+    {
+      name: "zerobloc_export_game",
+      description: "404-check local asset paths (catching missing files and root-absolute paths that break itch.io iframes), strip dev junk, and package ANY HTML5/WebGL browser game into a drag-and-drop itch.io / Cloudflare Pages / Netlify Drop ZIP bundle.",
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      inputSchema: {
+        type: "object",
+        properties: {
+          projectDir: { type: "string", description: "Game project directory inside workspace (default '.')." },
+          outputPath: { type: "string", description: "Optional explicit .zip output path inside workspace." }
+        }
+      },
+      handler: async (args) => exportPlayableGameZip({
+        projectDir: args.projectDir || ".",
+        outputPath: args.outputPath || "",
+        workspaceRoot: config.workspaceRoot
       })
     },
 

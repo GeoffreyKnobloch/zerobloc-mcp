@@ -1,11 +1,14 @@
 // ============================================================================
-// ZeroBloc MCP by NEANT TV — Playable Zero-Bloc 3D Game Starter Templates
-//   Scaffolds clean, readable, educational ES module 3D games in 3 genres:
-//     * `arena_action` — Sculpted hover-striker speed/dash energy beacon arena
-//     * `cozy_sandbox` — Warm sunlit oak workshop walkable exploration & props
-//     * `duel_combat`  — Frame-accurate 3D martial duel driven by rules.neant
-//   Every generated project passes the live Zero-Bloc Quality Gate on frame 1
-//   and includes AGENTS.md, CLAUDE.md, and .cursor/rules/zerobloc.mdc!
+// ZeroBloc MCP by NEANT TV — Playable Zero-Bloc 3D & 2D Game Starter Templates
+//   Scaffolds clean, readable, educational ES module games in 6 genres:
+//     * `arena_action`      — Sculpted hover-striker speed/dash energy arena
+//     * `cozy_sandbox`      — Warm sunlit oak workshop exploration & props
+//     * `duel_combat`       — Frame-accurate 3D martial duel via rules.neant
+//     * `platformer_3d`     — 3D obstacle course w/ coyote time & double jump
+//     * `topdown_roguelite` — Top-down vault shooter w/ aim & drone waves
+//     * `arcade_2d`         — 100% offline animated pixel-art 2D platformer
+//   Every project includes Pause/Restart/Best Score, Mobile Touch Controls,
+//   live [F2] Studio Tweak Drawer, Quality Gate, AGENTS.md & .cursor/rules!
 // ============================================================================
 import fs from "node:fs";
 import path from "node:path";
@@ -13,6 +16,12 @@ import { ART_UNIVERSES, getUniversePreset } from "./universes.mjs";
 import { compileNeantRules } from "./rules-compiler.mjs";
 import { assertSafeSlug, resolveInWorkspace, sanitizeSlug } from "./security.mjs";
 import { VALID_TEMPLATES } from "./spec-validator.mjs";
+import {
+  buildArcade2DIndexHtml,
+  buildArcade2DMainJs,
+  buildArcade2DRulesNeant,
+  writeArcade2DAssets
+} from "./template-2d.mjs";
 
 const TEMPLATE_DEFAULTS = Object.freeze({
   arena_action: {
@@ -43,90 +52,23 @@ const TEMPLATE_DEFAULTS = Object.freeze({
     universe: "cyber_rain",
     tagline: "Top-down sculpted vault shooter with cursor aiming, dodge-dash i-frames, wave drones & hitstop.",
     summary: "Aim toward your cursor to fire energy bolts, dodge-dash through incoming sentinel drones with invulnerability frames, and clear escalating arena waves.",
-    controls: ["WASD / Arrows: Move", "Mouse / J: Aim & Fire", "Space: Dodge Dash", "F2: Studio Tweak Drawer"]
+    controls: ["WASD / Arrows: Move", "Mouse / J: Aim & Fire", "Space: Dodge Dash", "Esc: Pause", "R: Restart", "F2: Studio Tweak Drawer"]
+  },
+  arcade_2d: {
+    universe: "cyber_rain",
+    tagline: "100% offline animated pixel-art 2D platformer with coyote time, sprite sheets, WAV SFX & verified level.",
+    summary: "Run, double-jump, stomp patrolling slimes, and collect spinning gold coins across a reachability-proven 2D platforming stage to reach the summit crystal.",
+    controls: ["A/D or Arrows: Move", "Space / W: Jump & Double Jump", "Esc: Pause", "R: Restart", "F2: Studio Tweak Drawer"]
   }
 });
 
 function buildRulesNeant({ id, title, template }) {
+  if (template === "arcade_2d") {
+    return buildArcade2DRulesNeant({ id, title });
+  }
+
   if (template === "duel_combat") {
-    if (template === "platformer_3d") {
     return `# ${title} — Declarative Unit-Checked Game Rules (.neant)
-# Edit any number with its physical unit, then run: zerobloc rules src/game/rules.neant src/game/rules.generated.js
-
-game ${id}:
-  title: "${title}"
-  mode: platformer_3d
-
-physics:
-  tick_rate: 60 hz
-  gravity: 28 m/s2
-  arena_radius: 22 m
-
-camera:
-  camera_distance: 10.5 m
-  camera_height: 5.8 m
-  fov: 52 deg
-
-player:
-  max_hp: 100 hp
-  move_speed: 8.6 m/s
-  dash_speed: 13.5 m/s
-  jump_velocity: 12.2 m/s
-  coyote_time: 120 ms
-  input_buffer: 120 ms
-  score_per_goal: 250 pts
-
-invariants:
-  - positive_speeds
-  - fixed_step_safe
-  - hp_positive
-`;
-  }
-
-  if (template === "topdown_roguelite") {
-    return `# ${title} — Declarative Unit-Checked Game Rules (.neant)
-# Edit any number with its physical unit, then run: zerobloc rules src/game/rules.neant src/game/rules.generated.js
-
-game ${id}:
-  title: "${title}"
-  mode: topdown_roguelite
-
-physics:
-  tick_rate: 60 hz
-  gravity: 22 m/s2
-  arena_radius: 16 m
-
-camera:
-  camera_distance: 12 m
-  camera_height: 15.5 m
-  fov: 44 deg
-
-player:
-  max_hp: 100 hp
-  move_speed: 9.2 m/s
-  dash_speed: 22 m/s
-  dash_cooldown: 620 ms
-  score_per_goal: 100 pts
-
-action pulse_bolt:
-  startup: 2 f
-  active: 3 f
-  recovery: 7 f
-  hitstop: 2 f
-  damage: 25 hp
-  chip_damage: 5 hp
-  reach: 16 m
-  pushback: 6 m/s
-
-invariants:
-  - positive_speeds
-  - fixed_step_safe
-  - actions_have_recovery
-  - hp_positive
-`;
-  }
-
-  return `# ${title} — Declarative Unit-Checked Game Rules (.neant)
 # Edit any number with its physical unit, then run: zerobloc rules src/game/rules.neant src/game/rules.generated.js
 
 game ${id}:
@@ -179,84 +121,7 @@ invariants:
   }
 
   if (template === "cozy_sandbox") {
-    if (template === "platformer_3d") {
     return `# ${title} — Declarative Unit-Checked Game Rules (.neant)
-# Edit any number with its physical unit, then run: zerobloc rules src/game/rules.neant src/game/rules.generated.js
-
-game ${id}:
-  title: "${title}"
-  mode: platformer_3d
-
-physics:
-  tick_rate: 60 hz
-  gravity: 28 m/s2
-  arena_radius: 22 m
-
-camera:
-  camera_distance: 10.5 m
-  camera_height: 5.8 m
-  fov: 52 deg
-
-player:
-  max_hp: 100 hp
-  move_speed: 8.6 m/s
-  dash_speed: 13.5 m/s
-  jump_velocity: 12.2 m/s
-  coyote_time: 120 ms
-  input_buffer: 120 ms
-  score_per_goal: 250 pts
-
-invariants:
-  - positive_speeds
-  - fixed_step_safe
-  - hp_positive
-`;
-  }
-
-  if (template === "topdown_roguelite") {
-    return `# ${title} — Declarative Unit-Checked Game Rules (.neant)
-# Edit any number with its physical unit, then run: zerobloc rules src/game/rules.neant src/game/rules.generated.js
-
-game ${id}:
-  title: "${title}"
-  mode: topdown_roguelite
-
-physics:
-  tick_rate: 60 hz
-  gravity: 22 m/s2
-  arena_radius: 16 m
-
-camera:
-  camera_distance: 12 m
-  camera_height: 15.5 m
-  fov: 44 deg
-
-player:
-  max_hp: 100 hp
-  move_speed: 9.2 m/s
-  dash_speed: 22 m/s
-  dash_cooldown: 620 ms
-  score_per_goal: 100 pts
-
-action pulse_bolt:
-  startup: 2 f
-  active: 3 f
-  recovery: 7 f
-  hitstop: 2 f
-  damage: 25 hp
-  chip_damage: 5 hp
-  reach: 16 m
-  pushback: 6 m/s
-
-invariants:
-  - positive_speeds
-  - fixed_step_safe
-  - actions_have_recovery
-  - hp_positive
-`;
-  }
-
-  return `# ${title} — Declarative Unit-Checked Game Rules (.neant)
 # Edit any number with its physical unit, then run: zerobloc rules src/game/rules.neant src/game/rules.generated.js
 
 game ${id}:
@@ -434,7 +299,9 @@ function buildSpecJson({ id, title, template, universePreset }) {
               ? "floating_basalt_platforms_and_runner"
               : template === "topdown_roguelite"
                 ? "vault_striker_and_sentinel_drones"
-                : "hover_striker_and_energy_beacons"
+                : template === "arcade_2d"
+                  ? "animated_pixel_sprites_and_parallax_stage"
+                  : "hover_striker_and_energy_beacons"
       ],
       models: []
     }
@@ -1457,6 +1324,8 @@ const state = {
   wave: 1,
   aimX: 0,
   aimZ: -1,
+  paused: false,
+  bestScore: Number(localStorage.getItem("zerobloc_best_" + TEMPLATE) || 0),
   elapsed: 0
 };
 
@@ -1527,8 +1396,25 @@ if (TEMPLATE === "duel_combat") {
   }
 }
 
-// 6. Clean Input Handler
+// 6. Clean Input Handler (Keyboard + Pause/Restart + Mobile Touch)
 const keys = new Set();
+const pauseOverlay = document.getElementById("pause-overlay");
+function setPaused(val) {
+  state.paused = Boolean(val);
+  if (pauseOverlay) pauseOverlay.classList.toggle("open", state.paused);
+}
+function restartMatch() {
+  state.score = 0;
+  state.combo = 1;
+  state.playerHp = GAME_RULES.player?.max_hp?.base || 100;
+  state.rivalHp = GAME_RULES.player?.max_hp?.base || 100;
+  state.pos.set(0, 0, 0);
+  state.vel.set(0, 0, 0);
+  state.grounded = true;
+  state.jumpsLeft = 2;
+  setPaused(false);
+}
+
 window.addEventListener("keydown", (e) => {
   audio.unlock();
   if (e.code === "F2") {
@@ -1536,6 +1422,15 @@ window.addEventListener("keydown", (e) => {
     drawer.toggle();
     return;
   }
+  if (e.code === "Escape") {
+    setPaused(!state.paused);
+    return;
+  }
+  if (e.code === "KeyR" && !e.ctrlKey && !e.metaKey) {
+    restartMatch();
+    return;
+  }
+  if (state.paused) return;
   keys.add(e.code);
   if (TEMPLATE === "platformer_3d" && e.code === "Space") {
     state.jumpBufferTimer = GAME_RULES.player?.input_buffer?.base || 0.12;
@@ -1549,17 +1444,44 @@ window.addEventListener("keydown", (e) => {
 });
 window.addEventListener("keyup", (e) => keys.delete(e.code));
 window.addEventListener("mousemove", (e) => {
-  if (TEMPLATE !== "topdown_roguelite") return;
+  if (TEMPLATE !== "topdown_roguelite" || state.paused) return;
   const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
   const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
   const len = Math.hypot(nx, ny);
   if (len > 0.05) { state.aimX = nx / len; state.aimZ = ny / len; }
 });
-window.addEventListener("mousedown", () => {
+window.addEventListener("mousedown", (e) => {
+  if (e.target && e.target.closest && e.target.closest("button, .touch-controls, #pause-overlay")) return;
   audio.unlock();
-  if (TEMPLATE === "topdown_roguelite") triggerBolt();
+  if (TEMPLATE === "topdown_roguelite" && !state.paused) triggerBolt();
 });
 document.getElementById("btn-tweaks")?.addEventListener("click", () => drawer.toggle());
+document.getElementById("btn-pause")?.addEventListener("click", () => setPaused(!state.paused));
+document.getElementById("btn-restart")?.addEventListener("click", () => restartMatch());
+document.getElementById("btn-resume")?.addEventListener("click", () => setPaused(false));
+
+for (const btn of document.querySelectorAll(".touch-btn")) {
+  const code = btn.getAttribute("data-key");
+  const down = (ev) => {
+    ev.preventDefault();
+    audio.unlock();
+    if (state.paused) return;
+    keys.add(code);
+    if (code === "Space") {
+      if (TEMPLATE === "platformer_3d") state.jumpBufferTimer = GAME_RULES.player?.input_buffer?.base || 0.12;
+      else if (TEMPLATE === "cozy_sandbox") triggerInteract();
+      else triggerDash();
+    } else if (code === "KeyJ") {
+      if (TEMPLATE === "duel_combat") triggerStrike("light_strike");
+      else if (TEMPLATE === "topdown_roguelite") triggerBolt();
+    }
+  };
+  const up = (ev) => { ev.preventDefault(); keys.delete(code); };
+  btn.addEventListener("pointerdown", down);
+  btn.addEventListener("pointerup", up);
+  btn.addEventListener("pointercancel", up);
+  btn.addEventListener("pointerleave", up);
+}
 
 function triggerBolt() {
   if (state.fireCooldown > 0) return;
@@ -1631,6 +1553,7 @@ function triggerInteract() {
 
 // 7. Fixed-Step Simulation (60 Hz)
 function simulateStep(dt) {
+  if (state.paused) return;
   state.elapsed += dt;
   state.dashCooldown = Math.max(0, state.dashCooldown - dt);
   state.attackTimer = Math.max(0, state.attackTimer - dt);
@@ -1851,13 +1774,18 @@ function renderFrame(now) {
 
   renderer.render(scene, camera);
 
+  if (state.score > state.bestScore) {
+    state.bestScore = state.score;
+    try { localStorage.setItem("zerobloc_best_" + TEMPLATE, String(state.bestScore)); } catch {}
+  }
+
   if (hudMetric) {
     if (TEMPLATE === "duel_combat") {
-      hudMetric.textContent = \`HP \${state.playerHp} · RIVAL \${state.rivalHp} · ROUNDS \${state.combo} · \${fps} FPS\`;
+      hudMetric.textContent = \`HP \${state.playerHp} · RIVAL \${state.rivalHp} · BEST \${state.bestScore} · \${fps} FPS\`;
     } else if (TEMPLATE === "cozy_sandbox") {
       hudMetric.textContent = \`RELICS \${state.interacted} · SCORE \${state.score} · \${fps} FPS\`;
     } else {
-      hudMetric.textContent = \`SCORE \${state.score} · x\${state.combo} · \${fps} FPS\`;
+      hudMetric.textContent = \`SCORE \${state.score} · BEST \${state.bestScore} · x\${state.combo} · \${fps} FPS\`;
     }
   }
 }
@@ -1873,7 +1801,9 @@ window.__ZEROBLOC_AUDIT__ = () => auditSceneQuality(scene, renderer);
 window.__ZEROBLOC_STATE__ = () => ({
   template: TEMPLATE,
   universe: tweaks.values.universe,
+  paused: state.paused,
   score: state.score,
+  bestScore: state.bestScore,
   combo: state.combo,
   playerPos: { x: Number(state.pos.x.toFixed(2)), z: Number(state.pos.z.toFixed(2)) },
   playerHp: state.playerHp,
@@ -1883,38 +1813,53 @@ window.__ZEROBLOC_STATE__ = () => ({
 
 if (hudHint) {
   hudHint.textContent = TEMPLATE === "duel_combat"
-    ? "WASD Move · J Light · K Heavy · L Dash · Shift Guard · F2 Tweaks"
+    ? "WASD Move · J Light · K Heavy · L Dash · Esc Pause · R Restart · F2 Tweaks"
     : TEMPLATE === "cozy_sandbox"
-      ? "WASD Walk · E / Space Interact · F2 Studio Tweaks"
+      ? "WASD Walk · E / Space Interact · Esc Pause · R Restart · F2 Tweaks"
       : TEMPLATE === "platformer_3d"
-        ? "WASD Move · Space Jump / Double Jump · F2 Studio Tweaks"
+        ? "WASD Move · Space Jump / Double Jump · Esc Pause · R Restart · F2 Tweaks"
         : TEMPLATE === "topdown_roguelite"
-          ? "WASD Move · Click / J Fire · Space Dodge Dash · F2 Tweaks"
-          : "WASD Move · Space Dash · F2 Studio Tweaks";
+          ? "WASD Move · Click / J Fire · Space Dash · Esc Pause · R Restart · F2 Tweaks"
+          : "WASD Move · Space Dash · Esc Pause · R Restart · F2 Tweaks";
 }
 
 requestAnimationFrame(renderFrame);
 `;
 }
 
-function buildIndexHtml({ title, universePreset }) {
+function buildIndexHtml({ title, universePreset, template = "arena_action" }) {
+  const actionLabel = template === "platformer_3d" ? "JUMP" : template === "cozy_sandbox" ? "USE" : "DASH";
+  const showFireBtn = template === "duel_combat" || template === "topdown_roguelite";
+  const fireLabel = template === "duel_combat" ? "HIT" : "FIRE";
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>${title} — Built with ZeroBloc</title>
   <style>
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: ${universePreset.palette.bg}; color: ${universePreset.palette.text}; font-family: Inter, system-ui, sans-serif; }
     #game-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
-    .hud-bar { position: fixed; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
-    .hud-title { font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; font-size: 14px; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.7); }
-    .hud-metric { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: ${universePreset.palette.accent}; background: rgba(7,7,9,0.72); border: 1px solid rgba(255,215,0,0.28); padding: 6px 12px; border-radius: 8px; }
-    .hud-actions { display: flex; gap: 10px; align-items: center; pointer-events: auto; }
-    .hud-btn { background: rgba(16,18,24,0.84); color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .hud-bar { position: fixed; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; z-index: 20; }
+    .hud-title { font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; font-size: 13px; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-metric { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: ${universePreset.palette.accent}; background: rgba(7,7,9,0.78); border: 1px solid rgba(255,215,0,0.28); padding: 6px 10px; border-radius: 8px; white-space: nowrap; }
+    .hud-actions { display: flex; gap: 6px; align-items: center; pointer-events: auto; }
+    .hud-btn { background: rgba(16,18,24,0.86); color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .hud-btn:hover { border-color: ${universePreset.palette.accent}; color: ${universePreset.palette.accent}; }
-    .hud-hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(7,7,9,0.72); color: #cbd5e1; font-size: 12px; padding: 7px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); z-index: 20; white-space: nowrap; }
+    .hud-hint { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; background: rgba(7,7,9,0.76); color: #cbd5e1; font-size: 12px; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); z-index: 20; white-space: nowrap; }
+    .pause-overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(7,7,9,0.74); backdrop-filter: blur(6px); z-index: 40; padding: 16px; }
+    .pause-overlay.open { display: flex; }
+    .pause-card { background: #101016; border: 1px solid rgba(255,215,0,0.34); border-radius: 14px; padding: 24px 28px; text-align: center; max-width: 340px; width: 100%; }
+    .pause-card h2 { margin: 0 0 8px; font-size: 20px; color: #fff; }
+    .pause-card p { margin: 0 0 16px; color: #cbd5e1; font-size: 13px; }
+    .pause-card button { background: #ffd700; color: #070709; border: 0; border-radius: 8px; padding: 9px 18px; font-weight: 800; cursor: pointer; }
+    .touch-controls { position: fixed; left: 14px; right: 14px; bottom: 48px; display: none; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 30; }
+    .touch-dpad { display: grid; grid-template-columns: repeat(3, 46px); gap: 6px; pointer-events: auto; }
+    .touch-act { display: flex; gap: 10px; pointer-events: auto; }
+    .touch-btn { width: 46px; height: 46px; border-radius: 12px; border: 1px solid rgba(255,215,0,0.4); background: rgba(7,7,9,0.72); color: #fff; font-weight: 800; font-size: 14px; touch-action: none; user-select: none; }
+    .touch-btn.primary { width: 64px; height: 56px; border-radius: 16px; background: rgba(245,158,11,0.28); color: #ffd700; font-size: 12px; }
+    @media (max-width: 820px), (pointer: coarse) { .touch-controls { display: flex; } .hud-hint { font-size: 11px; } .hud-title { display: none; } }
   </style>
   <script type="importmap">
   {
@@ -1930,10 +1875,31 @@ function buildIndexHtml({ title, universePreset }) {
     <div class="hud-title">${title}</div>
     <div class="hud-actions">
       <div id="hud-metric" class="hud-metric">BOOTING…</div>
-      <button id="btn-tweaks" class="hud-btn" type="button">Tweaks (F2)</button>
+      <button id="btn-pause" class="hud-btn" type="button">Pause</button>
+      <button id="btn-restart" class="hud-btn" type="button">Reset</button>
+      <button id="btn-tweaks" class="hud-btn" type="button">F2</button>
     </div>
   </header>
-  <div id="hud-hint" class="hud-hint">WASD Move · Space Dash · F2 Studio Tweaks</div>
+  <div id="pause-overlay" class="pause-overlay">
+    <div class="pause-card">
+      <h2>PAUSED</h2>
+      <p>Press Esc to resume or R to restart your run.</p>
+      <button id="btn-resume" type="button">Resume Game</button>
+    </div>
+  </div>
+  <div class="touch-controls" aria-label="Touch Controls">
+    <div class="touch-dpad">
+      <span></span><button class="touch-btn" data-key="KeyW" type="button">▲</button><span></span>
+      <button class="touch-btn" data-key="KeyA" type="button">◀</button>
+      <button class="touch-btn" data-key="KeyS" type="button">▼</button>
+      <button class="touch-btn" data-key="KeyD" type="button">▶</button>
+    </div>
+    <div class="touch-act">
+      ${showFireBtn ? `<button class="touch-btn primary" data-key="KeyJ" type="button">${fireLabel}</button>` : ""}
+      <button class="touch-btn primary" data-key="Space" type="button">${actionLabel}</button>
+    </div>
+  </div>
+  <div id="hud-hint" class="hud-hint">WASD Move · Space Dash · Esc Pause · R Restart · F2 Studio Tweaks</div>
   <script type="module" src="./src/game/main.js"></script>
 </body>
 </html>
@@ -2015,22 +1981,31 @@ export function scaffoldGameProject({
   const spec = buildSpecJson({ id: slug, title, template: chosenTemplate, universePreset });
   const agentsMd = buildAgentsGuide({ title, id: slug });
 
+  const is2D = chosenTemplate === "arcade_2d";
   const files = {
     "package.json": buildProjectPackageJson({ id: slug }),
-    "index.html": buildIndexHtml({ title, universePreset }),
+    "index.html": is2D
+      ? buildArcade2DIndexHtml({ title, universePreset })
+      : buildIndexHtml({ title, universePreset, template: chosenTemplate }),
     "AGENTS.md": agentsMd,
     "CLAUDE.md": agentsMd,
-    ".cursor/rules/zerobloc.mdc": `---\ndescription: ZeroBloc 3D game development guardrails\nalwaysApply: true\n---\n\n${agentsMd}`,
+    ".cursor/rules/zerobloc.mdc": `---\ndescription: ZeroBloc 3D & 2D game development guardrails\nalwaysApply: true\n---\n\n${agentsMd}`,
     "src/engine/feel.js": buildFeelModule(),
     "src/engine/universes.js": buildUniversesBrowserModule(),
     "src/engine/tweakStore.js": buildTweakStoreModule(),
-    "src/engine/materials.js": buildMaterialsModule(),
-    "src/engine/sculptedKit.js": buildSculptedKitModule(),
-    "src/engine/qualityGate.js": buildQualityGateModule(),
+    ...(is2D
+      ? {}
+      : {
+          "src/engine/materials.js": buildMaterialsModule(),
+          "src/engine/sculptedKit.js": buildSculptedKitModule(),
+          "src/engine/qualityGate.js": buildQualityGateModule()
+        }),
     "src/game/spec.json": JSON.stringify(spec, null, 2) + "\n",
     "src/game/rules.neant": rulesNeant,
     "src/game/rules.generated.js": compiled.code,
-    "src/game/main.js": buildMainGameJs({ title, template: chosenTemplate, universePreset }),
+    "src/game/main.js": is2D
+      ? buildArcade2DMainJs({ title, id: slug, universePreset })
+      : buildMainGameJs({ title, template: chosenTemplate, universePreset }),
     "assets/pbr/.gitkeep": "",
     "assets/models/.gitkeep": ""
   };
@@ -2041,6 +2016,10 @@ export function scaffoldGameProject({
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.writeFileSync(abs, content, "utf8");
     writtenFiles.push(rel);
+  }
+
+  if (is2D) {
+    writtenFiles.push(...writeArcade2DAssets(dest));
   }
 
   return {
@@ -2054,8 +2033,11 @@ export function scaffoldGameProject({
     rulesProofs: compiled.proofs,
     nextSteps: [
       `Run local dev server: zerobloc dev "${dest}"`,
-      `Fetch free CC0 Poly Haven textures: zerobloc pbr fetch ${universePreset.recommendedPbrScans[0]} --project "${dest}"`,
-      `Run live Zero-Bloc audit: zerobloc audit "${dest}"`
+      is2D
+        ? `Design more stages with reachability proofs: zerobloc level level_02 --genre platformer --project "${dest}"`
+        : `Fetch free CC0 Poly Haven textures: zerobloc pbr fetch ${universePreset.recommendedPbrScans[0]} --project "${dest}"`,
+      `Run live Zero-Bloc audit: zerobloc audit "${dest}"`,
+      `Export itch.io shareable ZIP: zerobloc export "${dest}"`
     ]
   };
 }

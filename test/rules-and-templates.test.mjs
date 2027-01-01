@@ -64,10 +64,10 @@ invariants:
   assert.match(valid.code, /export type GameRules/);
 });
 
-test("scaffoldGameProject builds valid, syntax-clean projects for all 5 templates", () => {
+test("scaffoldGameProject builds valid, syntax-clean projects for all 6 templates", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "zb-tpl-"));
   try {
-    for (const template of ["arena_action", "cozy_sandbox", "duel_combat", "platformer_3d", "topdown_roguelite"]) {
+    for (const template of ["arena_action", "cozy_sandbox", "duel_combat", "platformer_3d", "topdown_roguelite", "arcade_2d"]) {
       const res = scaffoldGameProject({
         name: `demo-${template}`,
         template,
@@ -83,16 +83,24 @@ test("scaffoldGameProject builds valid, syntax-clean projects for all 5 template
       assert.equal(check.ok, true, `Template ${template} spec errors: ${check.errors.join(", ")}`);
 
       // Verify every generated JS module parses cleanly under Node ESM syntax check
-      const jsFiles = [
-        "src/engine/feel.js",
-        "src/engine/universes.js",
-        "src/engine/tweakStore.js",
-        "src/engine/materials.js",
-        "src/engine/sculptedKit.js",
-        "src/engine/qualityGate.js",
-        "src/game/rules.generated.js",
-        "src/game/main.js"
-      ];
+      const jsFiles = template === "arcade_2d"
+        ? [
+            "src/engine/feel.js",
+            "src/engine/universes.js",
+            "src/engine/tweakStore.js",
+            "src/game/rules.generated.js",
+            "src/game/main.js"
+          ]
+        : [
+            "src/engine/feel.js",
+            "src/engine/universes.js",
+            "src/engine/tweakStore.js",
+            "src/engine/materials.js",
+            "src/engine/sculptedKit.js",
+            "src/engine/qualityGate.js",
+            "src/game/rules.generated.js",
+            "src/game/main.js"
+          ];
       for (const rel of jsFiles) {
         const fp = path.join(res.projectDir, rel);
         const syn = spawnSync(process.execPath, ["--check", fp], { encoding: "utf8" });

@@ -1,0 +1,63 @@
+{
+  "manifest_version": "0.3",
+  "name": "zerobloc-mcp",
+  "display_name": "ZeroBloc MCP by NEANT TV",
+  "version": "1.2.0",
+  "description": "All-in-one zero-dependency AI game studio MCP: 6 playable 3D & offline 2D starters, level reachability prover, offline PBR/sprite PNG & WAV SFX/music synthesizers, pure-JS GLB inspector, itch.io ZIP exporter & muted headless Chrome playtester with inline vision screenshots.",
+  "author": {
+    "name": "NEANT TV",
+    "url": "https://neant.tv"
+  },
+  "homepage": "https://geoffreyknobloch.github.io/zerobloc-mcp/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GeoffreyKnobloch/zerobloc-mcp.git"
+  },
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "bin/zerobloc-mcp.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/bin/zerobloc-mcp.mjs",
+        "serve",
+        "--workspace",
+        "${user_config.workspace}"
+      ]
+    }
+  },
+  "user_config": {
+    "workspace": {
+      "type": "directory",
+      "title": "Games Workspace Folder",
+      "description": "Choose the local folder where ZeroBloc MCP is allowed to scaffold games, save assets/levels, export itch.io ZIPs, and playtest.",
+      "required": true
+    }
+  },
+  "tools": [
+    { "name": "zerobloc_list_universes", "description": "List 6 calibrated Art Universes & free CC0 Poly Haven packs." },
+    { "name": "zerobloc_init_game", "description": "Scaffold 6 playable 3D & offline 2D game starters with touch controls & pause/restart." },
+    { "name": "zerobloc_inspect_project", "description": "Diagnose ANY existing browser game project for engine, assets & bugs." },
+    { "name": "zerobloc_design_level", "description": "Generate or verify ASCII/procedural 2D & 3D levels with mathematical reachability proofs." },
+    { "name": "zerobloc_generate_textures", "description": "Synthesize seamless tileable Albedo + Normal + Roughness PBR PNG maps offline." },
+    { "name": "zerobloc_generate_sprites", "description": "Synthesize animated 4-frame 2D pixel-art sprite sheets & JSON atlases offline." },
+    { "name": "zerobloc_generate_sfx", "description": "Synthesize 12 royalty-free 44.1 kHz .wav game SFX presets offline." },
+    { "name": "zerobloc_generate_music", "description": "Synthesize 6 seamless looping bar-aligned .wav background music tracks offline." },
+    { "name": "zerobloc_pbr_search", "description": "Search free CC0 Poly Haven textures, HDRIs, and 3D models." },
+    { "name": "zerobloc_pbr_fetch", "description": "Download free CC0 Poly Haven textures, HDRIs, or 3D models." },
+    { "name": "zerobloc_inspect_glb", "description": "Inspect any .glb in < 3 ms (bounds, minY pivot, tris, exact animation clip names)." },
+    { "name": "zerobloc_validate_spec", "description": "Validate game spec JSON against Zero-Bloc anti-slop craft standards." },
+    { "name": "zerobloc_compile_rules", "description": "Unit-check & compile .neant physical-unit game rules into JS/TS." },
+    { "name": "zerobloc_audit_game", "description": "Boot any local browser game in muted headless Chrome + 404/autoFixHints + inline screenshot." },
+    { "name": "zerobloc_playtest_session", "description": "Scripted playtesting (keyboard combos, mouse/drag/wheel, eval) + inline vision keyframes." },
+    { "name": "zerobloc_export_game", "description": "404-check & package any browser game into a drag-and-drop itch.io / web ZIP bundle." },
+    { "name": "zerobloc_forge_3d", "description": "Smart multi-model 3D routing & anti-slop prompts (offline or BYOK FAL_KEY)." },
+    { "name": "zerobloc_polish_glb", "description": "Headless Blender 4.x/5.x studio GLB polisher (Y=0 pivot, metric scale, LOD0+LOD1)." }
+  ],
+  "compatibility": {
+    "runtimes": {
+      "node": ">=22"
+    }
+  }
+}

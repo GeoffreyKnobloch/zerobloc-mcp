@@ -1,21 +1,25 @@
-# ZeroBloc MCP by NEANT TV (v1.1.0)
+# ZeroBloc MCP by NEANT TV (v1.2.0)
 
-> The all-in-one, zero-dependency AI game dev CLI & local stdio MCP server — works on ANY browser game (Three.js, Babylon, Phaser, PixiJS, Godot HTML5, Unity WebGL) plus 5 playable Zero-Bloc 3D starters, inline vision playtesting, pure-JS GLB inspection, offline .wav SFX synthesis, free CC0 Poly Haven PBR/models, unit-checked .neant rules, and headless Blender lookdev polish.
+> The all-in-one, zero-dependency AI game studio CLI & local stdio MCP server for zero-experience beginners and pro vibe coders — works on ANY browser game (Three.js, Babylon, Phaser, PixiJS, Godot HTML5, Unity WebGL) plus 6 playable 3D & 100% offline animated 2D starters with mobile touch controls, mathematical level reachability proofs, offline PBR/sprite PNG & WAV SFX/music synthesizers, pure-JS GLB inspection, muted headless Chrome vision playtesting with autoFixHints, and 1-click itch.io ZIP export.
 
 - Interactive Sandbox: https://geoffreyknobloch.github.io/zerobloc-mcp/
-- Docs on Neant TV: https://neant.tv/tools/zerobloc-mcp
+- Docs on NEANT TV: https://neant.tv/tools/zerobloc-mcp
 - Repository: https://github.com/GeoffreyKnobloch/zerobloc-mcp
+- Claude Desktop 1-click bundle (.mcpb): https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.mcpb
 - Built by: NEANT TV (https://neant.tv) · License: MIT · 0 dependencies · Node.js >= 22
 
-## 13 MCP Tools · 3 Built-In Prompts · 2 Cheat-Sheet Resources
+## 18 MCP Tools · 5 Guided Prompts · 3 Cheat-Sheet Resources
 - zerobloc_list_universes: 6 calibrated Art Universes + CC0 PBR starter packs.
-- zerobloc_init_game: Scaffold 5 playable Zero-Bloc 3D games (arena_action, cozy_sandbox, duel_combat, platformer_3d, topdown_roguelite).
+- zerobloc_init_game: Scaffold 6 playable starters (5 3D + 100% offline animated arcade_2d) with Pause/Restart/Best Score & mobile touch controls.
 - zerobloc_inspect_project: Universal game project doctor (engine detection, asset inventory, bug/anti-pattern diagnosis).
-- zerobloc_validate_spec: Reject graybox/placeholder specs.
-- zerobloc_compile_rules: Physical-unit .neant rules compiler & invariant prover.
+- zerobloc_design_level: Generate/verify ASCII & procedural 2D/3D levels with BFS + Newtonian jump-arc reachability proof.
+- zerobloc_generate_textures: Offline seamless tileable Albedo + Normal + Roughness PBR PNG maps (10 presets).
+- zerobloc_generate_sprites: Offline 4-frame shaded 2D pixel-art sprite sheets (.png) + JSON atlases (10 presets).
+- zerobloc_generate_sfx: Offline 44.1 kHz .wav procedural SFX synthesizer (12 presets).
+- zerobloc_generate_music: Offline click-free seamless looping 44.1 kHz .wav BGM synthesizer (6 moods).
 - zerobloc_pbr_search / zerobloc_pbr_fetch: Free CC0 Poly Haven PBR textures, HDRIs, and 3D glTF models.
-- zerobloc_generate_sfx: Pure-JS zero-dep 44.1 kHz .wav procedural SFX synthesizer (12 presets).
-- zerobloc_inspect_glb: Pure-JS binary .glb parser (< 3 ms, bounds, pivot minY, tris, animation clip names, plastic checks).
-- zerobloc_audit_game: Muted headless Chrome audit (desktop/mobile, 404 tracking, FPS, inline vision screenshot).
-- zerobloc_playtest_session: Timed hold/tap/combo/mouseDrag/mouseClick/wheel/eval/screenshot playtester with frame-change diffing and inline vision keyframes.
+- zerobloc_inspect_glb: Pure-JS binary .glb parser (< 3 ms, bounds, pivot minY, tris, exact animation clip names, plastic checks).
+- zerobloc_validate_spec / zerobloc_compile_rules: Reject graybox plans & unit-check/compile .neant physical-unit rules.
+- zerobloc_audit_game / zerobloc_playtest_session: Muted headless Chrome playtester (desktop/mobile, 404 tracking, autoFixHints, inline vision screenshots).
+- zerobloc_export_game: 404-proof relative path check + drag-and-drop itch.io / Cloudflare Pages / Netlify ZIP packager.
 - zerobloc_forge_3d / zerobloc_polish_glb: Smart 3D generator routing (optional BYOK FAL_KEY) + headless Blender 4.x/5.x studio polisher.

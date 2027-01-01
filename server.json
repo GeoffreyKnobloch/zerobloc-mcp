@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.GeoffreyKnobloch/zerobloc-mcp",
   "title": "ZeroBloc MCP by NEANT TV",
-  "description": "Zero-dep AI game studio MCP: 5 3D starters, engine-agnostic headless Chrome playtester w/ inline vision screenshots, pure-JS GLB inspector, offline WAV SFX synth, CC0 PBR/models & Blender polish.",
-  "version": "1.1.0",
+  "description": "Zero-dep AI game studio MCP: 6 3D & offline 2D starters, level reachability prover, offline PBR/sprite PNG & WAV SFX/music synths, pure-JS GLB inspector, itch.io ZIP exporter & inline vision playtester.",
+  "version": "1.2.0",
   "websiteUrl": "https://geoffreyknobloch.github.io/zerobloc-mcp/",
   "repository": {
     "url": "https://github.com/GeoffreyKnobloch/zerobloc-mcp",
@@ -19,14 +19,14 @@
     {
       "registryType": "npm",
       "identifier": "zerobloc-mcp",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "ZEROBLOC_WORKSPACE_ROOT",
-          "description": "Absolute local directory where ZeroBloc is permitted to scaffold games, save CC0 PBR textures, polish GLBs, and write playtest screenshots.",
+          "description": "Absolute local directory where ZeroBloc is permitted to scaffold games, generate assets/levels, export itch.io ZIPs, and write playtest screenshots.",
           "isRequired": false,
           "isSecret": false
         },
@@ -44,7 +44,7 @@
         },
         {
           "name": "FAL_KEY",
-          "description": "Optional BYOK fal.ai API key for direct AI 3D model forging (not required for starters, CC0 PBR, playtesting, or Blender polishing).",
+          "description": "Optional BYOK fal.ai API key for direct AI 3D model forging (not required for starters, CC0 PBR, offline PBR/sprites/SFX/music, level design, itch.io export, playtesting, or Blender polishing).",
           "isRequired": false,
           "isSecret": true
         }
@@ -52,4 +52,3 @@
     }
   ]
 }
-

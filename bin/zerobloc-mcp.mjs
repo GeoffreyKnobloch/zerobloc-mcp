@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ============================================================================
-// ZeroBloc MCP by NEANT TV — Dual CLI & Local Stdio MCP Server (v1.1.0)
+// ZeroBloc MCP by NEANT TV — Dual CLI & Local Stdio MCP Server (v1.2.0)
 // ============================================================================
 import fs from "node:fs";
 import path from "node:path";
@@ -15,6 +15,11 @@ import { forge3DAssetWithFal } from "../src/asset-forge.mjs";
 import { polishGlbWithBlender } from "../src/blender-polish.mjs";
 import { inspectGlbFile } from "../src/glb-inspector.mjs";
 import { generateSfxWavFile, SFX_PRESETS } from "../src/sfx-synth.mjs";
+import { generateMusicWavFile, MUSIC_PRESETS } from "../src/music-synth.mjs";
+import { generatePbrTexturePack, TEXTURE_PRESETS } from "../src/texture-synth.mjs";
+import { generateSpriteSheetFiles, SPRITE_PRESETS } from "../src/sprite-synth.mjs";
+import { designAndVerifyLevel } from "../src/level-designer.mjs";
+import { exportPlayableGameZip } from "../src/game-exporter.mjs";
 import { inspectGameProject } from "../src/project-doctor.mjs";
 import { auditGame, runPlaytestSession, startStaticGameServer } from "../src/playtest-engine.mjs";
 import { createStdioMcpServer } from "../src/mcp-transport.mjs";
@@ -43,13 +48,17 @@ function parseFlags(argv) {
 
 function printHelp() {
   console.log(`ZeroBloc MCP v${PKG.version} by NEANT TV (https://neant.tv)
-Zero-dependency AI game dev studio kit, CC0 PBR/GLB fetcher, offline WAV SFX synth, binary GLB inspector, unit-checked .neant rules compiler & muted headless Chrome playtester.
+All-in-one zero-dependency AI game studio MCP & CLI (3D + offline 2D, levels, PBR, sprites, SFX, music, GLB audit, playtesting & itch.io ZIP export).
 
 Commands:
-  zerobloc init <name> [--template arena_action|cozy_sandbox|duel_combat|platformer_3d|topdown_roguelite] [--universe <id>]
+  zerobloc init <name> [--template arena_action|cozy_sandbox|duel_combat|platformer_3d|topdown_roguelite|arcade_2d] [--universe <id>]
   zerobloc dev [dir] [--port 4173]
   zerobloc doctor [dir]                         Inspect ANY existing game project & flag bugs
-  zerobloc sfx <preset> [--name <slug>] [--project .] [--pitch 1.0]   Generate royalty-free .wav SFX
+  zerobloc level <name> [--genre platformer|arena|dungeon|topdown_rooms|racetrack] [--project .]
+  zerobloc textures <preset|list> [--name <slug>] [--size 256|512] [--tint #hex] [--project .]
+  zerobloc sprites <preset|list> [--name <slug>] [--primary #hex] [--accent #hex] [--scale 4] [--project .]
+  zerobloc sfx <preset|list> [--name <slug>] [--project .] [--pitch 1.0]
+  zerobloc music <preset|list> [--name <slug>] [--bpm 118] [--bars 4|8|16] [--project .]
   zerobloc inspect-glb <model.glb>              Instant pure-JS GLB bounds, pivot, tris & animations
   zerobloc validate <spec.json>
   zerobloc rules <input.neant> [output.js|ts]
@@ -58,6 +67,7 @@ Commands:
   zerobloc pbr fetch <asset-id> [--type textures|hdris|models] [--project .] [--res 1k|2k] [--dry-run]
   zerobloc audit [dir|http://localhost:PORT] [--viewport desktop|mobile] [--screenshot frame.png]
   zerobloc playtest [dir|http://localhost:PORT] [--viewport desktop|mobile] [--screenshots ./shots]
+  zerobloc export [dir] [--out ./exports/game-itch.zip]
   zerobloc forge <name> --role <weapon|hero|architecture|prop> --prompt "<desc>" [--dry-run]
   zerobloc polish <input.glb> [output.glb] [--self-test]
   zerobloc serve [--workspace <dir>]            Start local MCP stdio server`);
@@ -122,12 +132,55 @@ async function main() {
     return;
   }
 
+  if (cmd === "level") {
+    const name = positional[1] || "level_01";
+    console.log(JSON.stringify(designAndVerifyLevel({
+      name,
+      genre: typeof flags.genre === "string" ? flags.genre : "platformer",
+      width: flags.width ? Number(flags.width) : 18,
+      height: flags.height ? Number(flags.height) : 11,
+      difficulty: typeof flags.difficulty === "string" ? flags.difficulty : "medium",
+      seed: flags.seed ? Number(flags.seed) : 101,
+      projectDir: typeof flags.project === "string" ? flags.project : "",
+      workspaceRoot: config.workspaceRoot
+    }), null, 2));
+    return;
+  }
+
+  if (cmd === "textures") {
+    const preset = positional[1] || "list";
+    if (preset === "list") { console.log(JSON.stringify(TEXTURE_PRESETS, null, 2)); return; }
+    console.log(JSON.stringify(generatePbrTexturePack({
+      preset,
+      name: typeof flags.name === "string" ? flags.name : "",
+      projectDir: typeof flags.project === "string" ? flags.project : ".",
+      size: flags.size ? Number(flags.size) : 256,
+      tintHex: typeof flags.tint === "string" ? flags.tint : "",
+      wear: flags.wear ? Number(flags.wear) : 0.35,
+      seed: flags.seed ? Number(flags.seed) : 42,
+      workspaceRoot: config.workspaceRoot
+    }), null, 2));
+    return;
+  }
+
+  if (cmd === "sprites") {
+    const preset = positional[1] || "list";
+    if (preset === "list") { console.log(JSON.stringify(SPRITE_PRESETS, null, 2)); return; }
+    console.log(JSON.stringify(generateSpriteSheetFiles({
+      preset,
+      name: typeof flags.name === "string" ? flags.name : "",
+      projectDir: typeof flags.project === "string" ? flags.project : ".",
+      primaryHex: typeof flags.primary === "string" ? flags.primary : "",
+      accentHex: typeof flags.accent === "string" ? flags.accent : "",
+      scale: flags.scale ? Number(flags.scale) : 4,
+      workspaceRoot: config.workspaceRoot
+    }), null, 2));
+    return;
+  }
+
   if (cmd === "sfx") {
     const preset = positional[1] || "list";
-    if (preset === "list") {
-      console.log(JSON.stringify(SFX_PRESETS, null, 2));
-      return;
-    }
+    if (preset === "list") { console.log(JSON.stringify(SFX_PRESETS, null, 2)); return; }
     console.log(JSON.stringify(generateSfxWavFile({
       preset,
       name: typeof flags.name === "string" ? flags.name : "",
@@ -139,6 +192,34 @@ async function main() {
       seed: flags.seed ? Number(flags.seed) : 1337,
       workspaceRoot: config.workspaceRoot
     }), null, 2));
+    return;
+  }
+
+  if (cmd === "music") {
+    const preset = positional[1] || "list";
+    if (preset === "list") { console.log(JSON.stringify(MUSIC_PRESETS, null, 2)); return; }
+    console.log(JSON.stringify(generateMusicWavFile({
+      preset,
+      name: typeof flags.name === "string" ? flags.name : "",
+      projectDir: typeof flags.project === "string" ? flags.project : ".",
+      outputPath: typeof flags.out === "string" ? flags.out : "",
+      bpm: flags.bpm ? Number(flags.bpm) : 0,
+      bars: flags.bars ? Number(flags.bars) : 4,
+      intensity: flags.intensity ? Number(flags.intensity) : 0.8,
+      seed: flags.seed ? Number(flags.seed) : 2026,
+      workspaceRoot: config.workspaceRoot
+    }), null, 2));
+    return;
+  }
+
+  if (cmd === "export") {
+    const res = exportPlayableGameZip({
+      projectDir: positional[1] || ".",
+      outputPath: typeof flags.out === "string" ? flags.out : "",
+      workspaceRoot: config.workspaceRoot
+    });
+    console.log(JSON.stringify(res, null, 2));
+    if (!res.ok) process.exitCode = 1;
     return;
   }
 

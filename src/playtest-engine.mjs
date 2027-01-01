@@ -382,6 +382,57 @@ async function captureFrame(cdp, sessionId, { savePath = "", inlineFormat = "jpe
   };
 }
 
+function listLocalFilesLower(rootDir, rel = "", out = []) {
+  if (!rootDir || !fs.existsSync(rootDir)) return out;
+  const cur = rel ? path.join(rootDir, rel) : rootDir;
+  let items = [];
+  try { items = fs.readdirSync(cur, { withFileTypes: true }); } catch { return out; }
+  for (const item of items) {
+    if (item.isDirectory()) {
+      if (item.name === "node_modules" || item.name.startsWith(".")) continue;
+      listLocalFilesLower(rootDir, rel ? `${rel}/${item.name}` : item.name, out);
+    } else if (item.isFile()) {
+      out.push(rel ? `${rel}/${item.name}` : item.name);
+    }
+  }
+  return out;
+}
+
+function buildAutoFixHints({ failedRequests = [], consoleErrors = [], pageErrors = [], telemetry = {}, projectRoot = "" }) {
+  const hints = [];
+  const allFiles = projectRoot ? listLocalFilesLower(projectRoot) : [];
+
+  for (const fail of failedRequests) {
+    const rawUrl = String(fail?.url || "");
+    let pathname = "";
+    try { pathname = decodeURIComponent(new URL(rawUrl).pathname).replace(/^\/+/, ""); } catch {}
+    if (pathname) {
+      const base = path.posix.basename(pathname).toLowerCase();
+      const match = allFiles.find((f) => f.toLowerCase() === pathname.toLowerCase() || path.posix.basename(f).toLowerCase() === base);
+      if (match) {
+        hints.push(`404 on "${pathname}" -> found "${match}" in project folder. Fix filename/path casing to "./${match}".`);
+      } else {
+        hints.push(`404 on "${pathname}" -> file missing. Generate it offline with zerobloc_generate_textures / zerobloc_generate_sprites / zerobloc_generate_sfx or fetch via zerobloc_pbr_fetch.`);
+      }
+    }
+  }
+
+  const allErrs = [...consoleErrors, ...pageErrors].map((e) => String(e?.message || e || "")).join("\n");
+  if (/THREE is not defined/i.test(allErrs)) {
+    hints.push("THREE is not defined -> ensure index.html defines an importmap for 'three' or imports * as THREE from 'three'.");
+  }
+  if (/WebGL|context lost/i.test(allErrs)) {
+    hints.push("WebGL error -> check GPU context flags or switch to an offline Canvas 2D template (arcade_2d) for zero-GPU environments.");
+  }
+  if (telemetry.hasCanvas === false) {
+    hints.push("No <canvas> element found on page -> ensure your game mounts a <canvas> inside index.html before animation starts.");
+  }
+  if ((telemetry.viewportOverflowPx || 0) > 2) {
+    hints.push(`Horizontal overflow detected (${telemetry.viewportOverflowPx}px) -> add max-width: 100vw; overflow: hidden on html, body and responsive HUD widths.`);
+  }
+  return hints;
+}
+
 export async function auditGame({
   projectDir = "",
   url = "",
@@ -396,12 +447,13 @@ export async function auditGame({
 } = {}) {
   let staticSrv = null;
   let targetUrl = "";
+  let safeProjectRoot = "";
 
   if (url) {
     targetUrl = assertLocalHttpUrl(url);
   } else {
-    const safeDir = resolveInWorkspace(projectDir || ".", workspaceRoot, { mustExist: true, allowRoot: true });
-    staticSrv = await startStaticGameServer(safeDir);
+    safeProjectRoot = resolveInWorkspace(projectDir || ".", workspaceRoot, { mustExist: true, allowRoot: true });
+    staticSrv = await startStaticGameServer(safeProjectRoot);
     targetUrl = `${staticSrv.origin}/index.html`;
   }
 
@@ -414,7 +466,15 @@ export async function auditGame({
       const diag = attachDiagnosticListeners(cdp, sessionId);
 
       await cdp.send("Page.navigate", { url: targetUrl }, sessionId);
-      await sleep(Math.max(400, Math.min(10000, Number(waitMs) || 2000)));
+      const minWait = Math.max(400, Math.min(10000, Number(waitMs) || 2000));
+      const deadline = Date.now() + Math.max(minWait, 4500);
+      await sleep(Math.min(minWait, 900));
+      while (Date.now() < deadline) {
+        const ready = await evalJson(cdp, sessionId, `Boolean(document.querySelector('canvas') && (typeof window.__ZEROBLOC_AUDIT__ === 'function' || document.readyState === 'complete'))`);
+        if (ready) break;
+        await sleep(250);
+      }
+      await sleep(500);
 
       const telemetry = await sampleFpsAndCanvas(cdp, sessionId, 1100);
       const shot = (savedScreenshot || returnImage)
@@ -424,6 +484,13 @@ export async function auditGame({
       const sceneOk = telemetry.sceneAudit ? Boolean(telemetry.sceneAudit.ok) : true;
       const errorsCount = diag.consoleErrors.length + diag.pageErrors.length + diag.failedRequests.length;
       const ok = Boolean(telemetry.hasCanvas && sceneOk && errorsCount === 0);
+      const autoFixHints = buildAutoFixHints({
+        failedRequests: diag.failedRequests,
+        consoleErrors: diag.consoleErrors,
+        pageErrors: diag.pageErrors,
+        telemetry,
+        projectRoot: safeProjectRoot
+      });
 
       const result = {
         ok,
@@ -433,6 +500,7 @@ export async function auditGame({
         consoleErrors: diag.consoleErrors,
         pageErrors: diag.pageErrors,
         failedRequests: diag.failedRequests,
+        autoFixHints,
         ...telemetry,
         frameHash: shot?.hash || null,
         screenshotPath: savedScreenshot || null
@@ -462,12 +530,13 @@ export async function runPlaytestSession({
 } = {}) {
   let staticSrv = null;
   let targetUrl = "";
+  let safeProjectRoot = "";
 
   if (url) {
     targetUrl = assertLocalHttpUrl(url);
   } else {
-    const safeDir = resolveInWorkspace(projectDir || ".", workspaceRoot, { mustExist: true, allowRoot: true });
-    staticSrv = await startStaticGameServer(safeDir);
+    safeProjectRoot = resolveInWorkspace(projectDir || ".", workspaceRoot, { mustExist: true, allowRoot: true });
+    staticSrv = await startStaticGameServer(safeProjectRoot);
     targetUrl = `${staticSrv.origin}/index.html`;
   }
 
@@ -490,7 +559,15 @@ export async function runPlaytestSession({
       const diag = attachDiagnosticListeners(cdp, sessionId);
 
       await cdp.send("Page.navigate", { url: targetUrl }, sessionId);
-      await sleep(Math.max(400, Math.min(10000, Number(bootWaitMs) || 1800)));
+      const minBoot = Math.max(400, Math.min(10000, Number(bootWaitMs) || 1800));
+      const bootDeadline = Date.now() + Math.max(minBoot, 5000);
+      await sleep(Math.min(minBoot, 800));
+      while (Date.now() < bootDeadline) {
+        const ready = await evalJson(cdp, sessionId, `Boolean(document.querySelector('canvas') && (typeof window.__ZEROBLOC_STATE__ === 'function' || document.readyState === 'complete'))`);
+        if (ready) break;
+        await sleep(250);
+      }
+      await sleep(450);
 
       // Focus canvas cleanly
       await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: vp.width / 2, y: vp.height / 2, button: "left", clickCount: 1 }, sessionId);
@@ -600,6 +677,14 @@ export async function runPlaytestSession({
         (!finalTelemetry.sceneAudit || finalTelemetry.sceneAudit.ok)
       );
 
+      const autoFixHints = buildAutoFixHints({
+        failedRequests: diag.failedRequests,
+        consoleErrors: diag.consoleErrors,
+        pageErrors: diag.pageErrors,
+        telemetry: finalTelemetry,
+        projectRoot: safeProjectRoot
+      });
+
       const result = {
         ok,
         targetUrl,
@@ -616,7 +701,8 @@ export async function runPlaytestSession({
         screenshots,
         consoleErrors: diag.consoleErrors,
         pageErrors: diag.pageErrors,
-        failedRequests: diag.failedRequests
+        failedRequests: diag.failedRequests,
+        autoFixHints
       };
       if (returnImages && inlineImages.length > 0) {
         result._inlineImages = inlineImages;

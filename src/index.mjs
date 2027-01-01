@@ -1,5 +1,5 @@
 // ============================================================================
-// ZeroBloc MCP by NEANT TV — Public Package Exports
+// ZeroBloc MCP by NEANT TV — Public Package Exports (v1.2.0)
 // ============================================================================
 export { createConfig, findChromeExecutable, findBlenderExecutable, resolveWorkspaceRoot } from "./config.mjs";
 export { ZeroBlocSecurityError, resolveInWorkspace, isPathInsideRoot, sanitizeSlug, assertSafeSlug, assertLocalHttpUrl } from "./security.mjs";
@@ -12,6 +12,12 @@ export { forge3DAssetWithFal, plan3DAssetForge, ROLE_TO_ENGINE, ENGINE_SPECS } f
 export { polishGlbWithBlender, BLENDER_POLISH_SCRIPT } from "./blender-polish.mjs";
 export { inspectGlbBuffer, inspectGlbFile } from "./glb-inspector.mjs";
 export { synthesizeSfxSamples, generateSfxWavFile, SFX_PRESETS, VALID_SFX_PRESETS } from "./sfx-synth.mjs";
+export { synthesizeMusicLoop, generateMusicWavFile, MUSIC_PRESETS, VALID_MUSIC_PRESETS } from "./music-synth.mjs";
+export { encodeRgbaPng, crc32, parseHexRgb } from "./png-codec.mjs";
+export { synthesizePbrMaps, generatePbrTexturePack, TEXTURE_PRESETS, VALID_TEXTURE_PRESETS } from "./texture-synth.mjs";
+export { synthesizeSpriteSheet, generateSpriteSheetFiles, SPRITE_PRESETS, VALID_SPRITE_PRESETS } from "./sprite-synth.mjs";
+export { designAndVerifyLevel, VALID_LEVEL_GENRES } from "./level-designer.mjs";
+export { buildZipBuffer, exportPlayableGameZip } from "./game-exporter.mjs";
 export { inspectGameProject } from "./project-doctor.mjs";
 export { startStaticGameServer, auditGame, runPlaytestSession, VIEWPORT_PRESETS } from "./playtest-engine.mjs";
 export { createStdioMcpServer } from "./mcp-transport.mjs";

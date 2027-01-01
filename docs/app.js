@@ -9,6 +9,21 @@ const UNIVERSES = {
 };
 
 const RULES_SAMPLES = {
+  arcade_2d: `game neon_citadel_2d:
+  title: "Neon Citadel 2D"
+physics:
+  tick_rate: 60 hz
+  gravity: 28 m/s2
+player:
+  max_hp: 100 hp
+  move_speed: 8.4 m/s
+  dash_speed: 14 m/s
+  jump_velocity: 12.6 m/s
+  coyote_time: 120 ms
+  input_buffer: 120 ms
+invariants:
+  - positive_speeds
+  - fixed_step_safe`,
   arena_action: `game sky_arena:
   title: "Sky Arena"
 physics:
@@ -174,7 +189,9 @@ function updateSetupSnippet() {
   const u = UNIVERSES[uni] || UNIVERSES.broadcast_arena;
   const tgz = "https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.tgz";
 
-  if (activeTab === "mcp") {
+  if (activeTab === "claude") {
+    setupSnippet.textContent = `claude mcp add zerobloc -- npx -y ${tgz} serve --workspace "$PWD"`;
+  } else if (activeTab === "mcp") {
     setupSnippet.textContent = JSON.stringify({
       mcpServers: {
         zerobloc: {
@@ -188,7 +205,9 @@ function updateSetupSnippet() {
   } else if (activeTab === "skill") {
     setupSnippet.textContent = `npx skills add GeoffreyKnobloch/zerobloc-mcp`;
   } else {
-    setupSnippet.textContent = `npx -y ${tgz} init my-game --template ${tpl} --universe ${uni}\nnpx -y ${tgz} pbr fetch ${u.scan} --project ./my-game\nnpx -y ${tgz} dev ./my-game`;
+    setupSnippet.textContent = tpl === "arcade_2d"
+      ? `npx -y ${tgz} init my-2d-game --template arcade_2d --universe ${uni}\nnpx -y ${tgz} music arcade_hero --project ./my-2d-game\nnpx -y ${tgz} dev ./my-2d-game\nnpx -y ${tgz} export ./my-2d-game`
+      : `npx -y ${tgz} init my-game --template ${tpl} --universe ${uni}\nnpx -y ${tgz} pbr fetch ${u.scan} --project ./my-game\nnpx -y ${tgz} dev ./my-game\nnpx -y ${tgz} export ./my-game`;
   }
 }
 
@@ -260,7 +279,7 @@ document.querySelectorAll("#sfx-grid button").forEach((btn) => {
   btn.addEventListener("click", () => playPreviewSfx(btn.dataset.sfx));
 });
 
-rulesInput.value = RULES_SAMPLES.arena_action;
+rulesInput.value = RULES_SAMPLES[selTemplate.value] || RULES_SAMPLES.arcade_2d;
 updateSwatches();
 updateCompiler();
 updateSetupSnippet();

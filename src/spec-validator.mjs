@@ -10,13 +10,15 @@ export const VALID_TEMPLATES = Object.freeze([
   "cozy_sandbox",
   "duel_combat",
   "platformer_3d",
-  "topdown_roguelite"
+  "topdown_roguelite",
+  "arcade_2d"
 ]);
 
 export const VALID_GENRES = Object.freeze([
   "arena_action",
   "cozy_sandbox",
   "duel_combat",
+  "arcade_2d",
   "action_rpg",
   "racing",
   "platformer",

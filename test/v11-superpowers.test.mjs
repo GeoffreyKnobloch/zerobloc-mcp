@@ -124,13 +124,13 @@ test("project doctor diagnoses both clean ZeroBloc projects and messy graybox pr
   }
 });
 
-test("MCP server exposes 13 tools, 2 resources, 3 prompts, and multimodal image blocks", async () => {
+test("MCP server exposes 18 tools, 3 resources, 5 prompts, and multimodal image blocks", async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "zb-mcp11-"));
   try {
     const config = createConfig({ workspaceRoot: tmp });
     const server = createStdioMcpServer({
       name: "zerobloc-mcp",
-      version: "1.1.0",
+      version: "1.2.0",
       instructions: MCP_INSTRUCTIONS,
       tools: [
         ...createZeroBlocTools(config),
@@ -149,10 +149,10 @@ test("MCP server exposes 13 tools, 2 resources, 3 prompts, and multimodal image 
     });
 
     const listed = await server.handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" });
-    assert.equal(listed.result.tools.length, 14); // 13 real + 1 test echo
+    assert.equal(listed.result.tools.length, 19); // 18 real + 1 test echo
 
     const resList = await server.handleMessage({ jsonrpc: "2.0", id: 2, method: "resources/list" });
-    assert.equal(resList.result.resources.length, 2);
+    assert.equal(resList.result.resources.length, 3);
     const resRead = await server.handleMessage({
       jsonrpc: "2.0",
       id: 3,
@@ -162,7 +162,7 @@ test("MCP server exposes 13 tools, 2 resources, 3 prompts, and multimodal image 
     assert.match(resRead.result.contents[0].text, /Coyote time/i);
 
     const pList = await server.handleMessage({ jsonrpc: "2.0", id: 4, method: "prompts/list" });
-    assert.equal(pList.result.prompts.length, 3);
+    assert.equal(pList.result.prompts.length, 5);
     const pGet = await server.handleMessage({
       jsonrpc: "2.0",
       id: 5,
@@ -186,3 +186,4 @@ test("MCP server exposes 13 tools, 2 resources, 3 prompts, and multimodal image 
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
