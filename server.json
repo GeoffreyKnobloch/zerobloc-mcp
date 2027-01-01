@@ -1,0 +1,55 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.GeoffreyKnobloch/zerobloc-mcp",
+  "title": "ZeroBloc MCP by NEANT TV",
+  "description": "Zero-dep AI game dev starter kit, CC0 PBR fetcher, Zero-Bloc quality gate, unit-checked .neant compiler, Blender GLB polisher & headless Chrome playtester.",
+  "version": "1.0.0",
+  "websiteUrl": "https://geoffreyknobloch.github.io/zerobloc-mcp/",
+  "repository": {
+    "url": "https://github.com/GeoffreyKnobloch/zerobloc-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/GeoffreyKnobloch/zerobloc-mcp/main/assets/logo.svg",
+      "mimeType": "image/svg+xml"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "zerobloc-mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "ZEROBLOC_WORKSPACE_ROOT",
+          "description": "Absolute local directory where ZeroBloc is permitted to scaffold games, save CC0 PBR textures, polish GLBs, and write playtest screenshots.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "ZEROBLOC_CHROME_PATH",
+          "description": "Optional explicit path to Chrome/Edge/Chromium for muted headless playtesting.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "ZEROBLOC_BLENDER_PATH",
+          "description": "Optional explicit path to Blender 4.x/5.x for headless GLB studio lookdev polishing.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "FAL_KEY",
+          "description": "Optional BYOK fal.ai API key for direct AI 3D model forging (not required for starters, CC0 PBR, playtesting, or Blender polishing).",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
+

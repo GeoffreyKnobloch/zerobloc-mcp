@@ -1,0 +1,20 @@
+# ZeroBloc MCP by NEANT TV
+
+> Zero-dependency CLI & local stdio MCP server for learning developers and AI coding agents building real 3D WebGPU/WebGL2 games without graybox cube slop.
+
+- Website: https://geoffreyknobloch.github.io/zerobloc-mcp/
+- Repository: https://github.com/GeoffreyKnobloch/zerobloc-mcp
+- Built by: NEANT TV (https://neant.tv)
+- License: MIT (zero runtime dependencies, Node.js >= 22)
+
+## Tools (10 MCP Tools)
+- zerobloc_list_universes: List 6 calibrated Art Universes & free CC0 Poly Haven PBR packs.
+- zerobloc_init_game: Scaffold playable 3D starters (arena_action, cozy_sandbox, duel_combat) with live F2 tweaks & AGENTS.md.
+- zerobloc_validate_spec: Reject graybox/placeholder game specs.
+- zerobloc_compile_rules: Parse, unit-check (m, cm, ms, s, f, hp, m/s, hz), prove invariants & emit JS/TS from rules.neant.
+- zerobloc_pbr_search / zerobloc_pbr_fetch: Search & download free CC0 Poly Haven textures (_diff/_nor/_arm) and HDRIs.
+- zerobloc_audit_game: Boot muted headless Chrome, audit live Three.js scene for rawBlocCount === 0, FPS & console errors.
+- zerobloc_playtest_session: Send real keyboard inputs (hold/tap/screenshot), verify movement/state deltas & frame pacing.
+- zerobloc_forge_3d: Expert 3D generator routing + anti-slop prompts (optional BYOK FAL_KEY).
+- zerobloc_polish_glb: Headless Blender 4.x/5.x studio polisher (pivot Y=0, metric height, LOD0+LOD1, preview PNG).
+

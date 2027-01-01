@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ZeroBloc MCP by NEANT TV | Build real 3D games with AI without graybox slop</title>
+  <meta name="description" content="Zero-dependency CLI & MCP studio kit for learning developers and AI coding agents: playable 3D starters, free CC0 Poly Haven PBR textures, Zero-Bloc quality gate, unit-checked .neant rules compiler, Blender GLB polisher & muted headless Chrome playtester.">
+  <meta name="theme-color" content="#070709">
+  <link rel="canonical" href="https://geoffreyknobloch.github.io/zerobloc-mcp/">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <meta property="og:url" content="https://geoffreyknobloch.github.io/zerobloc-mcp/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ZeroBloc MCP by NEANT TV — Stop shipping graybox AI games">
+  <meta property="og:description" content="Free MIT CLI + MCP toolkit for AI-assisted 3D game dev: calibrated Art Universes, CC0 PBR textures, unit-checked .neant rules, Blender lookdev polish & headless Chrome playtesting.">
+  <meta property="og:image" content="https://geoffreyknobloch.github.io/zerobloc-mcp/social.png">
+  <meta property="og:image:alt" content="ZeroBloc MCP by NEANT TV — AI 3D game starter kit and headless playtester.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"ZeroBloc MCP","author":{"@type":"Organization","name":"NEANT TV","url":"https://neant.tv"},"codeRepository":"https://github.com/GeoffreyKnobloch/zerobloc-mcp","url":"https://geoffreyknobloch.github.io/zerobloc-mcp/","programmingLanguage":"JavaScript","license":"https://spdx.org/licenses/MIT.html","image":"https://geoffreyknobloch.github.io/zerobloc-mcp/social.png","description":"Zero-dependency AI 3D game starter kit, CC0 PBR fetcher, Zero-Bloc quality gate, unit-checked .neant rules compiler, Blender GLB polisher and headless Chrome playtester."}</script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><img src="logo.svg" alt="" width="40" height="40">ZeroBloc <b>MCP</b></a>
+    <nav>
+      <a href="#setup">Connect MCP</a>
+      <a href="https://github.com/GeoffreyKnobloch/zerobloc-mcp#readme">Docs</a>
+      <a href="https://github.com/GeoffreyKnobloch/zerobloc-mcp" class="star"><span aria-hidden="true">☆</span> Star on GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="pitch">
+        <p class="eyebrow">Open source &nbsp; / &nbsp; By <a href="https://neant.tv/?utm_source=zerobloc&amp;utm_medium=demo&amp;utm_campaign=developer_tools">NEANT TV</a></p>
+        <h1>Build real 3D games with AI — <em>zero graybox slop.</em></h1>
+        <p class="lead">Most AI-generated games stall at untextured cubes and broken math. ZeroBloc gives learning developers and their coding agents a clean 3D starter, free CC0 PBR textures, unit-checked rules, Blender GLB polish, and a muted headless Chrome playtester.</p>
+        <div class="actions">
+          <a class="primary" href="#setup">Start in 30 seconds <span aria-hidden="true">↓</span></a>
+          <a class="link" href="https://neant.tv/?utm_source=zerobloc&amp;utm_medium=hero&amp;utm_campaign=developer_tools">Play NEANT TV WebGPU games <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="details">v1.0.0 &nbsp; / &nbsp; MIT license &nbsp; / &nbsp; 0 runtime dependencies &nbsp; / &nbsp; Node 22+</p>
+      </div>
+
+      <div class="demo" id="demo">
+        <div class="bar"><span class="dot"></span> Interactive Studio Sandbox <span class="muted" id="sandbox-status">Checking rules…</span></div>
+        <div class="body">
+          <div class="controls-grid">
+            <div>
+              <div class="label"><strong>01</strong> Starter template</div>
+              <select id="sel-template" aria-label="Starter template">
+                <option value="arena_action">arena_action (Hover Arena)</option>
+                <option value="cozy_sandbox">cozy_sandbox (Oak Workshop)</option>
+                <option value="duel_combat">duel_combat (3D Martial Duel)</option>
+              </select>
+            </div>
+            <div>
+              <div class="label"><strong>02</strong> Art universe</div>
+              <select id="sel-universe" aria-label="Art universe">
+                <option value="broadcast_arena">broadcast_arena (Obsidian Gold)</option>
+                <option value="cyber_rain">cyber_rain (Post-Rain City)</option>
+                <option value="gothic_ruins">gothic_ruins (Moonlit Ruins)</option>
+                <option value="cozy_workshop">cozy_workshop (Sunlit Timber)</option>
+                <option value="forza_daylight">forza_daylight (Alpine Daylight)</option>
+                <option value="deep_space_noir">deep_space_noir (Orbital Noir)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="swatch-row" id="swatch-row" aria-label="Universe lighting palette"></div>
+
+          <div class="row" style="margin-top:14px;">
+            <span class="label"><strong>03</strong> Live <code>rules.neant</code> unit-checker</span>
+            <button id="btn-break-unit" type="button">Simulate AI unit bug</button>
+          </div>
+          <textarea id="rules-input" rows="8" spellcheck="false" aria-label="Neant rules editor"></textarea>
+          <pre id="rules-output" aria-live="polite"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="pillars">
+      <div class="pillar">
+        <p class="eyebrow">01 · Clean Starter Code</p>
+        <h3>Learn real game architecture.</h3>
+        <p>Every scaffold splits fixed-step physics (<code>feel.js</code>), live <code>[F2]</code> sliders (<code>tweakStore.js</code>), sculpted PBR geometry, and the scene quality gate into readable ES modules you can actually understand.</p>
+      </div>
+      <div class="pillar">
+        <p class="eyebrow">02 · Free CC0 Textures</p>
+        <h3>Real photogrammetry, $0 cost.</h3>
+        <p>Search and pull CC0 Poly Haven diffuse, normal, and ARM roughness maps plus HDRIs straight into <code>assets/pbr/</code> — zero accounts, zero API keys, 100% commercial-safe.</p>
+      </div>
+      <div class="pillar">
+        <p class="eyebrow">03 · AI That Playtests</p>
+        <h3>Close the feedback loop.</h3>
+        <p>Your coding agent boots muted headless Chrome, sends timed <code>WASD</code>/<code>Space</code> inputs, verifies <code>rawBlocCount === 0</code>, checks FPS and console errors, and inspects screenshots before claiming done.</p>
+      </div>
+    </section>
+
+    <section class="guide" id="setup">
+      <p class="eyebrow">Quick start &amp; MCP setup</p>
+      <h2>Plug into your terminal or AI agent.</h2>
+      <p>Run straight from the GitHub release tarball with Node.js 22+ — zero build step and zero npm install friction.</p>
+
+      <div class="tabs" role="tablist" aria-label="Setup method">
+        <button class="tab active" data-tab="cli" type="button">CLI Quickstart</button>
+        <button class="tab" data-tab="mcp" type="button">Antigravity / Cursor / Claude</button>
+        <button class="tab" data-tab="codex" type="button">Codex TOML</button>
+        <button class="tab" data-tab="skill" type="button">Agent Skill</button>
+      </div>
+      <div class="command">
+        <pre id="setup-snippet"></pre>
+        <button id="copy-setup" type="button">Copy</button>
+      </div>
+    </section>
+
+    <details>
+      <summary>Do I need a paid API key to use ZeroBloc?</summary>
+      <p>No. Scaffolding games, downloading CC0 Poly Haven PBR textures &amp; HDRIs, compiling <code>.neant</code> rules, running headless Chrome playtests, and polishing local <code>.glb</code> models in Blender are 100% free forever. <code>FAL_KEY</code> is strictly optional BYOK only if you want direct cloud AI 3D mesh generation.</p>
+    </details>
+    <details>
+      <summary>How does the Zero-Bloc Quality Gate stop AI cube slop?</summary>
+      <p>Every generated game exposes <code>window.__ZEROBLOC_AUDIT__()</code>. When your AI calls <code>zerobloc_audit_game</code>, ZeroBloc launches muted headless Chrome and flags any raw untextured primitive (<code>BoxGeometry</code>, <code>SphereGeometry</code>, etc.), flat unlit <code>MeshBasicMaterial</code> world meshes, missing shadows, or console errors with a score from 0 to 100.</p>
+    </details>
+    <details>
+      <summary>Is it safe to run as a local MCP server?</summary>
+      <p>Yes. All file writes are confined inside your configured <code>--workspace</code> via canonical <code>realpathSync</code> checks, playtest targets are restricted strictly to <code>localhost</code> / <code>127.0.0.1</code>, and headless Chrome always runs muted in an isolated temporary profile that is closed and deleted on exit.</p>
+    </details>
+  </main>
+
+  <footer>
+    <a class="maker" href="https://neant.tv/?utm_source=zerobloc&amp;utm_medium=footer&amp;utm_campaign=developer_tools">Built by NEANT TV ↗</a>
+    <a href="https://github.com/GeoffreyKnobloch/dropbridge-mcp">DropBridge MCP</a>
+    <a href="https://github.com/GeoffreyKnobloch/configskiff-mcp">ConfigSkiff MCP</a>
+    <a href="https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest">Releases</a>
+    <a href="https://github.com/GeoffreyKnobloch/zerobloc-mcp/issues">Feedback</a>
+  </footer>
+  <div id="status" role="status"></div>
+</body>
+</html>
