@@ -3,7 +3,7 @@
   "name": "io.github.GeoffreyKnobloch/zerobloc-mcp",
   "title": "ZeroBloc MCP by NEANT TV",
   "description": "Zero-dep AI game studio MCP: 6 3D & 2D starters, level prover, PBR/sprite/SFX/music, GLB audit & QA.",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "websiteUrl": "https://geoffreyknobloch.github.io/zerobloc-mcp/",
   "repository": {
     "url": "https://github.com/GeoffreyKnobloch/zerobloc-mcp",
@@ -17,9 +17,25 @@
   ],
   "packages": [
     {
+      "registryType": "npm",
+      "identifier": "zerobloc-mcp",
+      "version": "1.2.2",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "serve",
+          "description": "Start ZeroBloc as a local stdio MCP server."
+        }
+      ]
+    },
+    {
       "registryType": "mcpb",
-      "identifier": "https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/download/v1.2.1/zerobloc-mcp.mcpb",
-      "fileSha256": "041ff2d4aee3ae7bfc77622dcfccae41ae44936746a3e9fb1a466a01adf3d2af",
+      "identifier": "https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/download/v1.2.2/zerobloc-mcp.mcpb",
+      "fileSha256": "a64141b0a7862567e51f395965e43a4431f17cacccf73bbc4e531f593375197f",
       "transport": {
         "type": "stdio"
       }
