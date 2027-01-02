@@ -7,7 +7,7 @@ description: Help beginners with zero experience and AI coding agents build, des
 
 Use this skill whenever a user says they want to make a 3D or 2D game with AI (even with zero coding experience), their AI-made game looks like untextured gray cubes, their level has unreachable platforms, their `.glb` animations won't play, they need free SFX/music/sprites/PBR textures, they want automated headless playtesting with screenshots, or they want to export their game to **itch.io** / Cloudflare Pages.
 
-## Golden Workflows (18 Tools · 0 Dependencies · $0 Cost)
+## Golden Workflows (20 Tools · 0 Dependencies · $0 Cost)
 
 ### A. Build a Brand-New 3D or 2D Game From Scratch
 1. Call `zerobloc_list_universes` and `zerobloc_init_game` picking from 6 playable starters (all include Pause `Esc`, Restart `R`, Best Score, `[F2]` Studio Tweak Drawer, and responsive mobile touch controls):
@@ -16,6 +16,8 @@ Use this skill whenever a user says they want to make a 3D or 2D game with AI (e
 2. Never guess level coordinates by hand — call `zerobloc_design_level` (`platformer`, `arena`, `dungeon`, `topdown_rooms`, `racetrack` or custom ASCII map) to get a **mathematically reachability-proven** `level.json`.
 3. Add crisp zero-cost assets completely offline or from CC0 Poly Haven:
    - Seamless tileable PBR PNG packs (`albedo + normal + roughness`): `zerobloc_generate_textures`
+   - Seamless 2:1 equirectangular skyboxes (`cyber_dusk`, `alpine_day`, `obsidian_void`, `mars_sunset`, `nebula_space`, `overcast_studio`): `zerobloc_generate_skybox`
+   - Valid Three.js WebGPU TSL (`three/tsl`) shader material modules (`hologram_scan`, `stylized_water`, `triplanar_terrain`, `dissolve_burn`, `forcefield_fresnel`, `neon_grid_floor`): `zerobloc_generate_tsl_shader`
    - Animated 4-frame 2D pixel-art sprite sheets + JSON atlases: `zerobloc_generate_sprites`
    - 12 offline `.wav` SFX presets + 6 seamless looping `.wav` music tracks: `zerobloc_generate_sfx` & `zerobloc_generate_music`
    - Real-world CC0 photogrammetry PBR, HDRIs & 3D models: `zerobloc_pbr_search` + `zerobloc_pbr_fetch`

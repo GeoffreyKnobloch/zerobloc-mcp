@@ -1,5 +1,5 @@
 // ============================================================================
-// ZeroBloc MCP by NEANT TV — Public Package Exports (v1.2.0)
+// ZeroBloc MCP by NEANT TV - Public Package Exports (v1.3.0)
 // ============================================================================
 export { createConfig, findChromeExecutable, findBlenderExecutable, resolveWorkspaceRoot } from "./config.mjs";
 export { ZeroBlocSecurityError, resolveInWorkspace, isPathInsideRoot, sanitizeSlug, assertSafeSlug, assertLocalHttpUrl } from "./security.mjs";
@@ -16,6 +16,8 @@ export { synthesizeMusicLoop, generateMusicWavFile, MUSIC_PRESETS, VALID_MUSIC_P
 export { encodeRgbaPng, crc32, parseHexRgb } from "./png-codec.mjs";
 export { synthesizePbrMaps, generatePbrTexturePack, TEXTURE_PRESETS, VALID_TEXTURE_PRESETS } from "./texture-synth.mjs";
 export { synthesizeSpriteSheet, generateSpriteSheetFiles, SPRITE_PRESETS, VALID_SPRITE_PRESETS } from "./sprite-synth.mjs";
+export { evaluateSkyboxDirection, verifyEquirectangularSeam, synthesizeSkyboxRgba, synthesizeSkyboxPng, generateSkyboxFiles, SKYBOX_PRESETS, VALID_SKYBOX_PRESETS } from "./skybox-synth.mjs";
+export { synthesizeTslShaderSource, generateTslShaderFiles, TSL_SHADER_PRESETS, VALID_TSL_PRESETS } from "./tsl-shader-synth.mjs";
 export { designAndVerifyLevel, VALID_LEVEL_GENRES } from "./level-designer.mjs";
 export { buildZipBuffer, exportPlayableGameZip } from "./game-exporter.mjs";
 export { inspectGameProject } from "./project-doctor.mjs";

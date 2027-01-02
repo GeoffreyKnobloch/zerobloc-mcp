@@ -1,5 +1,5 @@
 // ============================================================================
-// ZeroBloc MCP by NEANT TV — 18 Focused Tools, 5 Prompts & 3 Resources (v1.2)
+// ZeroBloc MCP by NEANT TV - 20 Focused Tools, 5 Prompts & 3 Resources (v1.3)
 // ============================================================================
 import fs from "node:fs";
 import { listUniversePresets, VALID_UNIVERSE_IDS } from "./universes.mjs";
@@ -14,6 +14,8 @@ import { generateSfxWavFile, VALID_SFX_PRESETS } from "./sfx-synth.mjs";
 import { generateMusicWavFile, VALID_MUSIC_PRESETS } from "./music-synth.mjs";
 import { generatePbrTexturePack, VALID_TEXTURE_PRESETS } from "./texture-synth.mjs";
 import { generateSpriteSheetFiles, VALID_SPRITE_PRESETS } from "./sprite-synth.mjs";
+import { generateSkyboxFiles, VALID_SKYBOX_PRESETS } from "./skybox-synth.mjs";
+import { generateTslShaderFiles, VALID_TSL_PRESETS } from "./tsl-shader-synth.mjs";
 import { designAndVerifyLevel, VALID_LEVEL_GENRES } from "./level-designer.mjs";
 import { exportPlayableGameZip } from "./game-exporter.mjs";
 import { inspectGameProject } from "./project-doctor.mjs";
@@ -22,8 +24,8 @@ import { resolveInWorkspace } from "./security.mjs";
 
 export const MCP_INSTRUCTIONS = [
   "ZeroBloc MCP by NEANT TV is the all-in-one zero-dependency studio toolkit that helps beginners with zero experience and AI coding agents build, hear, verify, playtest, and share real 3D & 2D games without graybox cube slop.",
-  "Works with 6 built-in playable starters (5 3D + 1 100% offline animated 2D starter, all with mobile touch controls & Pause/Restart/Best Score) AND any existing Three.js, Babylon, Phaser, PixiJS, Godot HTML5, or Unity WebGL project.",
-  "Full zero-to-shipped loop: zerobloc_init_game or zerobloc_inspect_project -> zerobloc_design_level (proves reachability!) -> zerobloc_generate_textures / zerobloc_generate_sprites / zerobloc_pbr_fetch + zerobloc_generate_sfx + zerobloc_generate_music + zerobloc_inspect_glb -> zerobloc_compile_rules -> zerobloc_audit_game & zerobloc_playtest_session (inline vision screenshots + autoFixHints!) -> zerobloc_export_game (1-click itch.io shareable ZIP)."
+  "Works with 6 built-in playable starters (5 3D + 1 100% offline animated 2D starter, all with mobile touch controls & Pause/Restart/Best Score) AND any existing Three.js WebGPU/WebGL2, Babylon, Phaser, PixiJS, Godot HTML5, or Unity WebGL project.",
+  "Full zero-to-shipped loop: zerobloc_init_game or zerobloc_inspect_project -> zerobloc_design_level (proves reachability!) -> zerobloc_generate_textures / zerobloc_generate_skybox / zerobloc_generate_tsl_shader / zerobloc_generate_sprites / zerobloc_pbr_fetch + zerobloc_generate_sfx + zerobloc_generate_music + zerobloc_inspect_glb -> zerobloc_compile_rules -> zerobloc_audit_game & zerobloc_playtest_session (inline vision screenshots + autoFixHints!) -> zerobloc_export_game (1-click itch.io shareable ZIP)."
 ].join(" ");
 
 export const MCP_RESOURCES = Object.freeze([
@@ -636,6 +638,58 @@ export function createZeroBlocTools(config) {
         lods: args.lods !== false,
         workspaceRoot: config.workspaceRoot,
         blenderPath: config.blenderPath
+      })
+    },
+
+    {
+      name: "zerobloc_generate_skybox",
+      description: `Synthesize mathematically seamless 2:1 equirectangular skybox / environment map PNGs completely offline using 3D spherical noise and ACES filmic tone mapping (${VALID_SKYBOX_PRESETS.join(", ")}, or "all"). Returns file path(s), seam verification, and Three.js EquirectangularReflectionMapping snippet.`,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      inputSchema: {
+        type: "object",
+        properties: {
+          preset: { type: "string", enum: [...VALID_SKYBOX_PRESETS, "all"], description: "Atmospheric skybox preset or 'all' (default 'cyber_dusk')." },
+          outputDir: { type: "string", description: "Target directory inside workspace (default 'assets/skyboxes')." },
+          projectDir: { type: "string", description: "Optional game project directory inside workspace." },
+          width: { type: "integer", description: "Output width in pixels (256..2048, default 1024; height auto width / 2)." },
+          seed: { type: "integer", description: "Deterministic procedural seed (default 42)." },
+          filename: { type: "string", description: "Optional output filename slug (without or with .png)." }
+        }
+      },
+      handler: async (args) => generateSkyboxFiles({
+        preset: args.preset || "cyber_dusk",
+        outputDir: args.outputDir || "",
+        projectDir: args.projectDir || "",
+        width: args.width ?? 1024,
+        seed: args.seed ?? 42,
+        filename: args.filename || "",
+        workspaceRoot: config.workspaceRoot
+      })
+    },
+
+    {
+      name: "zerobloc_generate_tsl_shader",
+      description: `Generate valid, zero-hallucination Three.js WebGPU TSL (three/tsl + three/webgpu) ES module material factories completely offline (${VALID_TSL_PRESETS.join(", ")}, or "all"). Replaces broken GLSL onBeforeCompile hacks with clean NodeMaterial factories and live uniforms.`,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      inputSchema: {
+        type: "object",
+        properties: {
+          preset: { type: "string", enum: [...VALID_TSL_PRESETS, "all"], description: "TSL material preset or 'all' (default 'hologram_scan')." },
+          outputDir: { type: "string", description: "Target directory inside workspace (default 'src/shaders')." },
+          projectDir: { type: "string", description: "Optional game project directory inside workspace." },
+          name: { type: "string", description: "Optional shader slug for filename and exported factory name." },
+          colorHex: { type: "string", description: "Optional primary hex tint override (e.g. '#ffd700')." },
+          typescript: { type: "boolean", description: "Emit typed TypeScript (.ts) instead of ES module (.mjs) (default false)." }
+        }
+      },
+      handler: async (args) => generateTslShaderFiles({
+        preset: args.preset || "hologram_scan",
+        outputDir: args.outputDir || "",
+        projectDir: args.projectDir || "",
+        name: args.name || "",
+        colorHex: args.colorHex || "",
+        typescript: Boolean(args.typescript),
+        workspaceRoot: config.workspaceRoot
       })
     }
   ];

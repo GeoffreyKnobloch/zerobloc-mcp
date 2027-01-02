@@ -124,13 +124,13 @@ test("project doctor diagnoses both clean ZeroBloc projects and messy graybox pr
   }
 });
 
-test("MCP server exposes 18 tools, 3 resources, 5 prompts, and multimodal image blocks", async () => {
+test("MCP server exposes 20 tools, 3 resources, 5 prompts, and multimodal image blocks", async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "zb-mcp11-"));
   try {
     const config = createConfig({ workspaceRoot: tmp });
     const server = createStdioMcpServer({
       name: "zerobloc-mcp",
-      version: "1.2.0",
+      version: "1.3.0",
       instructions: MCP_INSTRUCTIONS,
       tools: [
         ...createZeroBlocTools(config),
@@ -149,7 +149,7 @@ test("MCP server exposes 18 tools, 3 resources, 5 prompts, and multimodal image 
     });
 
     const listed = await server.handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" });
-    assert.equal(listed.result.tools.length, 19); // 18 real + 1 test echo
+    assert.equal(listed.result.tools.length, 21); // 20 real + 1 test echo
 
     const resList = await server.handleMessage({ jsonrpc: "2.0", id: 2, method: "resources/list" });
     assert.equal(resList.result.resources.length, 3);

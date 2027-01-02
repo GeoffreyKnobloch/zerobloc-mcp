@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ============================================================================
-// ZeroBloc MCP by NEANT TV — Dual CLI & Local Stdio MCP Server (v1.2.0)
+// ZeroBloc MCP by NEANT TV - Dual CLI & Local Stdio MCP Server (v1.3.0)
 // ============================================================================
 import fs from "node:fs";
 import path from "node:path";
@@ -18,6 +18,8 @@ import { generateSfxWavFile, SFX_PRESETS } from "../src/sfx-synth.mjs";
 import { generateMusicWavFile, MUSIC_PRESETS } from "../src/music-synth.mjs";
 import { generatePbrTexturePack, TEXTURE_PRESETS } from "../src/texture-synth.mjs";
 import { generateSpriteSheetFiles, SPRITE_PRESETS } from "../src/sprite-synth.mjs";
+import { generateSkyboxFiles, SKYBOX_PRESETS } from "../src/skybox-synth.mjs";
+import { generateTslShaderFiles, TSL_SHADER_PRESETS } from "../src/tsl-shader-synth.mjs";
 import { designAndVerifyLevel } from "../src/level-designer.mjs";
 import { exportPlayableGameZip } from "../src/game-exporter.mjs";
 import { inspectGameProject } from "../src/project-doctor.mjs";
@@ -56,6 +58,8 @@ Commands:
   zerobloc doctor [dir]                         Inspect ANY existing game project & flag bugs
   zerobloc level <name> [--genre platformer|arena|dungeon|topdown_rooms|racetrack] [--project .]
   zerobloc textures <preset|list> [--name <slug>] [--size 256|512] [--tint #hex] [--project .]
+  zerobloc skybox <preset|all|list> [--width 1024] [--seed 42] [--filename <slug>] [--out assets/skyboxes]
+  zerobloc tsl <preset|all|list> [--name <slug>] [--color #hex] [--ts] [--out src/shaders]
   zerobloc sprites <preset|list> [--name <slug>] [--primary #hex] [--accent #hex] [--scale 4] [--project .]
   zerobloc sfx <preset|list> [--name <slug>] [--project .] [--pitch 1.0]
   zerobloc music <preset|list> [--name <slug>] [--bpm 118] [--bars 4|8|16] [--project .]
@@ -158,6 +162,36 @@ async function main() {
       tintHex: typeof flags.tint === "string" ? flags.tint : "",
       wear: flags.wear ? Number(flags.wear) : 0.35,
       seed: flags.seed ? Number(flags.seed) : 42,
+      workspaceRoot: config.workspaceRoot
+    }), null, 2));
+    return;
+  }
+
+  if (cmd === "skybox") {
+    const preset = positional[1] || "list";
+    if (preset === "list") { console.log(JSON.stringify(SKYBOX_PRESETS, null, 2)); return; }
+    console.log(JSON.stringify(generateSkyboxFiles({
+      preset,
+      outputDir: typeof flags.out === "string" ? flags.out : "",
+      projectDir: typeof flags.project === "string" ? flags.project : "",
+      width: flags.width ? Number(flags.width) : 1024,
+      seed: flags.seed ? Number(flags.seed) : 42,
+      filename: typeof flags.filename === "string" ? flags.filename : "",
+      workspaceRoot: config.workspaceRoot
+    }), null, 2));
+    return;
+  }
+
+  if (cmd === "tsl") {
+    const preset = positional[1] || "list";
+    if (preset === "list") { console.log(JSON.stringify(TSL_SHADER_PRESETS, null, 2)); return; }
+    console.log(JSON.stringify(generateTslShaderFiles({
+      preset,
+      outputDir: typeof flags.out === "string" ? flags.out : "",
+      projectDir: typeof flags.project === "string" ? flags.project : "",
+      name: typeof flags.name === "string" ? flags.name : "",
+      colorHex: typeof flags.color === "string" ? flags.color : "",
+      typescript: Boolean(flags.ts || flags.typescript),
       workspaceRoot: config.workspaceRoot
     }), null, 2));
     return;

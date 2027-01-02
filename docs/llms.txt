@@ -1,4 +1,4 @@
-# ZeroBloc MCP by NEANT TV (v1.2.0)
+# ZeroBloc MCP by NEANT TV (v1.3.0)
 
 > The all-in-one, zero-dependency AI game studio CLI & local stdio MCP server for zero-experience beginners and pro vibe coders — works on ANY browser game (Three.js, Babylon, Phaser, PixiJS, Godot HTML5, Unity WebGL) plus 6 playable 3D & 100% offline animated 2D starters with mobile touch controls, mathematical level reachability proofs, offline PBR/sprite PNG & WAV SFX/music synthesizers, pure-JS GLB inspection, muted headless Chrome vision playtesting with autoFixHints, and 1-click itch.io ZIP export.
 
@@ -8,7 +8,7 @@
 - Claude Desktop 1-click bundle (.mcpb): https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.mcpb
 - Built by: NEANT TV (https://neant.tv) · License: MIT · 0 dependencies · Node.js >= 22
 
-## 18 MCP Tools · 5 Guided Prompts · 3 Cheat-Sheet Resources
+## 20 MCP Tools · 5 Guided Prompts · 3 Cheat-Sheet Resources
 - zerobloc_list_universes: 6 calibrated Art Universes + CC0 PBR starter packs.
 - zerobloc_init_game: Scaffold 6 playable starters (5 3D + 100% offline animated arcade_2d) with Pause/Restart/Best Score & mobile touch controls.
 - zerobloc_inspect_project: Universal game project doctor (engine detection, asset inventory, bug/anti-pattern diagnosis).
@@ -23,3 +23,5 @@
 - zerobloc_audit_game / zerobloc_playtest_session: Muted headless Chrome playtester (desktop/mobile, 404 tracking, autoFixHints, inline vision screenshots).
 - zerobloc_export_game: 404-proof relative path check + drag-and-drop itch.io / Cloudflare Pages / Netlify ZIP packager.
 - zerobloc_forge_3d / zerobloc_polish_glb: Smart 3D generator routing (optional BYOK FAL_KEY) + headless Blender 4.x/5.x studio polisher.
+- zerobloc_generate_skybox: Offline seamless 2:1 equirectangular skybox PNG synthesizer (6 presets, 3D spherical noise, ACES filmic tone mapping).
+- zerobloc_generate_tsl_shader: Offline Three.js WebGPU TSL (three/tsl + three/webgpu) ES module and TypeScript material generator (6 studio shader presets).

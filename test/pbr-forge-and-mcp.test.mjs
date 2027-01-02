@@ -47,12 +47,14 @@ test("MCP server handles initialize, tools/list, and tools/call end-to-end", asy
     assert.equal(init.result.serverInfo.name, "zerobloc-mcp");
 
     const listed = await server.handleMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" });
-    assert.equal(listed.result.tools.length, 18);
+    assert.equal(listed.result.tools.length, 20);
     assert.ok(listed.result.tools.some((t) => t.name === "zerobloc_playtest_session"));
     assert.ok(listed.result.tools.some((t) => t.name === "zerobloc_generate_sfx"));
     assert.ok(listed.result.tools.some((t) => t.name === "zerobloc_generate_music"));
     assert.ok(listed.result.tools.some((t) => t.name === "zerobloc_generate_textures"));
     assert.ok(listed.result.tools.some((t) => t.name === "zerobloc_generate_sprites"));
+    assert.ok(listed.result.tools.some((t) => t.name === "zerobloc_generate_skybox"));
+    assert.ok(listed.result.tools.some((t) => t.name === "zerobloc_generate_tsl_shader"));
     assert.ok(listed.result.tools.some((t) => t.name === "zerobloc_design_level"));
     assert.ok(listed.result.tools.some((t) => t.name === "zerobloc_export_game"));
     assert.ok(listed.result.tools.some((t) => t.name === "zerobloc_inspect_glb"));

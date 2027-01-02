@@ -18,7 +18,7 @@
   <a href="https://geoffreyknobloch.github.io/zerobloc-mcp/">Interactive Sandbox</a> ·
   <a href="https://neant.tv/tools/zerobloc-mcp">Docs on neant.tv</a> ·
   <a href="https://registry.modelcontextprotocol.io/v0/servers?search=zerobloc-mcp">Official MCP Registry</a> ·
-  <a href="https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/tag/v1.2.2">Release v1.2.2</a> ·
+  <a href="https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/tag/v1.3.0">Release v1.3.0</a> ·
   <a href="./LICENSE">MIT License</a>
 </p>
 
@@ -47,6 +47,8 @@
 | Common Beginner / AI Game-Dev Headache | How ZeroBloc MCP Solves It in One Tool Call |
 | :--- | :--- |
 | **"My AI game is just untextured gray cubes!"** | **6 Playable Starters** (5 sculpted 3D + 1 **100% offline animated 2D** starter with Pause/Restart/Best Score & mobile touch controls) + **`zerobloc_generate_textures`** (offline seamless tileable Albedo/Normal/Roughness PNGs) + **`zerobloc_pbr_fetch`** (free CC0 Poly Haven scans/HDRIs/3D models). |
+| **"My 3D world has a blank black sky or visible skybox seams!"** | **`zerobloc_generate_skybox`** synthesizes mathematically seamless 2:1 equirectangular skyboxes (`cyber_dusk`, `alpine_day`, `obsidian_void`, `mars_sunset`, `nebula_space`, `overcast_studio`) completely offline using 3D spherical noise and ACES filmic tone mapping, returning a ready-to-paste `EquirectangularReflectionMapping` snippet. |
+| **"My AI keeps writing broken GLSL `onBeforeCompile` hacks for Three.js WebGPU!"** | **`zerobloc_generate_tsl_shader`** emits valid, zero-hallucination Three.js WebGPU TSL (`three/tsl` + `three/webgpu`) ES module and TypeScript material factories (`hologram_scan`, `stylized_water`, `triplanar_terrain`, `dissolve_burn`, `forcefield_fresnel`, `neon_grid_floor`) with live uniform controls. |
 | **"I want a 2D game, but I can't draw sprites!"** | **`zerobloc_generate_sprites`** synthesizes 10 shaded, outlined 4-frame animated pixel-art sprite sheets (`.png`) + Phaser/Canvas/Godot JSON atlases completely offline in `< 15 ms`. |
 | **"AI put platforms too far apart or walled off the exit!"** | **`zerobloc_design_level`** generates or validates ASCII/procedural 2D & 3D maps (`platformer`, `arena`, `dungeon`, `topdown_rooms`, `racetrack`) and **mathematically proves via BFS & jump-arc physics** that every goal and coin is reachable. |
 | **"My game is completely silent!"** | **`zerobloc_generate_sfx`** (12 crisp 44.1 kHz `.wav` SFX) + **`zerobloc_generate_music`** (6 seamless bar-aligned looping `.wav` BGM tracks) — 100% offline, royalty-free, zero external audio links. |
@@ -62,8 +64,10 @@
 # 1. Scaffold a 100% offline animated 2D game OR any of the 5 3D starters
 npx -y zerobloc-mcp init my-game --template arcade_2d
 
-# 2. Synthesize seamless PBR textures, sprites, SFX & looping music offline
+# 2. Synthesize seamless PBR textures, 2:1 skyboxes, WebGPU TSL shaders, sprites, SFX & looping music offline
 npx -y zerobloc-mcp textures stone_brick --project ./my-game
+npx -y zerobloc-mcp skybox cyber_dusk --width 1024 --project ./my-game
+npx -y zerobloc-mcp tsl neon_grid_floor --project ./my-game
 npx -y zerobloc-mcp music arcade_hero --project ./my-game
 
 # 3. Play locally (with mobile touch controls, Pause/Restart & live F2 Tweaks!)
@@ -124,7 +128,7 @@ npx skills add GeoffreyKnobloch/zerobloc-mcp
 
 ---
 
-## Full MCP Surface (18 Tools · 5 Prompts · 3 Resources)
+## Full MCP Surface (20 Tools · 5 Prompts · 3 Resources)
 
 | Tool | Purpose |
 | :--- | :--- |
@@ -146,6 +150,8 @@ npx skills add GeoffreyKnobloch/zerobloc-mcp
 | `zerobloc_export_game` | 404-proof relative path check + pure-JS drag-and-drop **`itch.io` / Cloudflare Pages / Netlify ZIP** builder. |
 | `zerobloc_forge_3d` | Smart 3D generator routing + anti-slop prompts offline, or BYOK `FAL_KEY` generation. |
 | `zerobloc_polish_glb` | Headless Blender 4.x/5.x studio polisher (`Y=0` pivot, metric scale, `LOD0+LOD1`, preview PNG). |
+| `zerobloc_generate_skybox` | Synthesizes mathematically seamless 2:1 equirectangular skybox PNGs offline (6 presets, 3D spherical noise, ACES filmic tone mapping). |
+| `zerobloc_generate_tsl_shader` | Generates valid Three.js WebGPU TSL (`three/tsl` + `three/webgpu`) `.mjs`/`.ts` material factories offline (6 studio shader presets). |
 
 **Built-in MCP Prompts:** `build_my_first_3d_game` · `build_2d_game_zero_experience` · `upgrade_graybox_game` · `playtest_and_fix_loop` · `export_and_share_my_game`
 
