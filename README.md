@@ -19,6 +19,7 @@
   <a href="https://registry.modelcontextprotocol.io/v0/servers?search=zerobloc-mcp">Official MCP Registry</a> ·
   <a href="https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/tag/v1.2.2">Release v1.2.2</a> ·
   <a href="./LICENSE">MIT License</a>
+  <a href="https://www.tensorblock.co/mcp/servers/github-geoffreyknobloch-zerobloc-mcp-891ddb72"><img src="https://mcp-index.tensorblock.co/v1/servers/github-geoffreyknobloch-zerobloc-mcp-891ddb72/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
 </p>
 
 ---
