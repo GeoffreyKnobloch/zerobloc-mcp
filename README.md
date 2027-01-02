@@ -30,6 +30,12 @@
   <sub>Claude Code CLI: <code>claude mcp add zerobloc -- npx -y zerobloc-mcp</code></sub>
 </p>
 
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=cZIgFg4mwGE"><img src="./assets/zerobloc-demo.gif" alt="ZeroBloc MCP x Car Soccer on NEANT TV demo (watch full 1080p60 showcase on YouTube)" width="800" /></a>
+  <br />
+  <sub><a href="https://www.youtube.com/watch?v=cZIgFg4mwGE">Watch full 1080p60 showcase on YouTube</a> · <a href="https://neant-tv.itch.io/zerobloc-mcp">Play the 144 FPS ZeroBloc demo on itch.io</a> · <a href="https://neant.tv/game/soccer-pro">Play Car Soccer 3D on neant.tv (0 downloads)</a></sub>
+</p>
+
 ---
 
 > Built by **[NEANT TV](https://neant.tv)** while shipping our own browser WebGPU 3D games — open-sourced with **0 runtime dependencies** so anyone (even with **zero game-dev experience**) can build, hear, test, and share a real game with AI at **$0 cost**.
