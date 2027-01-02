@@ -35,7 +35,7 @@
     {
       "registryType": "mcpb",
       "identifier": "https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/download/v1.3.0/zerobloc-mcp.mcpb",
-      "fileSha256": "a64141b0a7862567e51f395965e43a4431f17cacccf73bbc4e531f593375197f",
+      "fileSha256": "d550a129d88ab9cf441c08281d0a28d608b03e75f6e745b606c48cc7dc16ff00",
       "transport": {
         "type": "stdio"
       }
