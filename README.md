@@ -22,6 +22,14 @@
   <a href="./LICENSE">MIT License</a>
 </p>
 
+<p align="center">
+  <a href="https://cursor.com/en/install-mcp?name=zerobloc&amp;config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInplcm9ibG9jLW1jcCJdfQ%3D%3D"><img src="https://img.shields.io/badge/Install_in-Cursor-FFD700?style=for-the-badge&amp;labelColor=070709" alt="Install ZeroBloc MCP in Cursor" /></a>
+  <a href="https://insiders.vscode.dev/redirect/mcp/install?name=zerobloc&amp;config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22zerobloc-mcp%22%5D%7D"><img src="https://img.shields.io/badge/Install_in-VS_Code-F59E0B?style=for-the-badge&amp;labelColor=070709" alt="Install ZeroBloc MCP in VS Code" /></a>
+  <a href="https://github.com/GeoffreyKnobloch/zerobloc-mcp/releases/latest/download/zerobloc-mcp.mcpb"><img src="https://img.shields.io/badge/Claude_Desktop-.mcpb_1--Click-FFFFFF?style=for-the-badge&amp;labelColor=070709" alt="Download ZeroBloc MCP for Claude Desktop (.mcpb)" /></a>
+  <br />
+  <sub>Claude Code CLI: <code>claude mcp add zerobloc -- npx -y zerobloc-mcp</code></sub>
+</p>
+
 ---
 
 > Built by **[NEANT TV](https://neant.tv)** while shipping our own browser WebGPU 3D games — open-sourced with **0 runtime dependencies** so anyone (even with **zero game-dev experience**) can build, hear, test, and share a real game with AI at **$0 cost**.
@@ -137,6 +145,18 @@ npx skills add GeoffreyKnobloch/zerobloc-mcp
 
 **Built-in MCP Resources:** `zerobloc://cheatsheet/neant-grammar` · `zerobloc://cheatsheet/game-feel-recipes` · `zerobloc://cheatsheet/2d-and-level-design`
 
+---
+
+## More Free Zero-Dep Tools by Neant TV
+
+| Project | What It Does |
+| :--- | :--- |
+| **[ZeroBloc MCP](https://github.com/GeoffreyKnobloch/zerobloc-mcp)** | Zero-dependency AI game studio MCP & CLI: 6 playable 3D/2D starters, level reachability prover, offline PBR/sprite/SFX/music synths, GLB audit & itch.io ZIP export. |
+| **[DropBridge MCP](https://github.com/GeoffreyKnobloch/dropbridge-mcp)** | Zero-dependency, sandbox-jailed MCP server for reliable AI browser file uploads, file-chooser interception & HTML5 drag-and-drop over official CDP. |
+| **[ConfigSkiff MCP](https://github.com/GeoffreyKnobloch/configskiff-mcp)** | Offline CLI & read-only MCP server that converts Antigravity `mcp_config.json` entries into selective Codex TOML blocks with zero dependencies. |
+| **[Neant Boost](https://github.com/GeoffreyKnobloch/neant-boost)** | Free, zero-telemetry MIT Windows 10/11 PC & Developer Optimizer (213 KB): 0-100 score, 1-click Express Boost, EDID Hz unlocker, Standby RAM purge & instant rollback. |
+| **[Neant TV MCP](https://github.com/GeoffreyKnobloch/neant-tv-mcp-skill)** | Official Streamable HTTP MCP server & skill for Watch Together rooms (up to 5,000 viewers), hidden-gem live discovery, 8-language Secret Santa & Smart TV casting. |
+| **[Play Car Soccer on neant.tv](https://neant.tv/game/soccer-pro)** | Jump straight into zero-download browser 3D Car Soccer and the Game Vault directly on [neant.tv](https://neant.tv). |
 ---
 
 Built by **[NEANT TV](https://neant.tv/?utm_source=zerobloc&utm_medium=readme&utm_campaign=developer_tools)** — play our live zero-install WebGPU games & Watch Together hub at **[neant.tv](https://neant.tv)** · More open-source MCP tools: [DropBridge MCP](https://github.com/GeoffreyKnobloch/dropbridge-mcp) · [ConfigSkiff MCP](https://github.com/GeoffreyKnobloch/configskiff-mcp).
