@@ -49,6 +49,12 @@
 | **"My AI game is just untextured gray cubes!"** | **6 Playable Starters** (5 sculpted 3D + 1 **100% offline animated 2D** starter with Pause/Restart/Best Score & mobile touch controls) + **`zerobloc_generate_textures`** (offline seamless tileable Albedo/Normal/Roughness PNGs) + **`zerobloc_pbr_fetch`** (free CC0 Poly Haven scans/HDRIs/3D models). |
 | **"My 3D world has a blank black sky or visible skybox seams!"** | **`zerobloc_generate_skybox`** synthesizes mathematically seamless 2:1 equirectangular skyboxes (`cyber_dusk`, `alpine_day`, `obsidian_void`, `mars_sunset`, `nebula_space`, `overcast_studio`) completely offline using 3D spherical noise and ACES filmic tone mapping, returning a ready-to-paste `EquirectangularReflectionMapping` snippet. |
 | **"My AI keeps writing broken GLSL `onBeforeCompile` hacks for Three.js WebGPU!"** | **`zerobloc_generate_tsl_shader`** emits valid, zero-hallucination Three.js WebGPU TSL (`three/tsl` + `three/webgpu`) ES module and TypeScript material factories (`hologram_scan`, `stylized_water`, `triplanar_terrain`, `dissolve_burn`, `forcefield_fresnel`, `neon_grid_floor`) with live uniform controls. |
+
+<p align="center">
+  <img src="./assets/v13-skyboxes-sheet.png" alt="ZeroBloc MCP v1.3.0: 6 offline zero-dependency procedural 2:1 equirectangular skyboxes (cyber_dusk, alpine_day, obsidian_void, mars_sunset, nebula_space, overcast_studio)" width="100%" />
+  <br />
+  <sub><strong>New in v1.3.0:</strong> 6 zero-dependency procedural 2:1 equirectangular skyboxes (3D spherical noise + ACES filmic tone mapping) &amp; 6 Three.js WebGPU TSL shader material factories.</sub>
+</p>
 | **"I want a 2D game, but I can't draw sprites!"** | **`zerobloc_generate_sprites`** synthesizes 10 shaded, outlined 4-frame animated pixel-art sprite sheets (`.png`) + Phaser/Canvas/Godot JSON atlases completely offline in `< 15 ms`. |
 | **"AI put platforms too far apart or walled off the exit!"** | **`zerobloc_design_level`** generates or validates ASCII/procedural 2D & 3D maps (`platformer`, `arena`, `dungeon`, `topdown_rooms`, `racetrack`) and **mathematically proves via BFS & jump-arc physics** that every goal and coin is reachable. |
 | **"My game is completely silent!"** | **`zerobloc_generate_sfx`** (12 crisp 44.1 kHz `.wav` SFX) + **`zerobloc_generate_music`** (6 seamless bar-aligned looping `.wav` BGM tracks) — 100% offline, royalty-free, zero external audio links. |
